@@ -1,0 +1,154 @@
+.subject-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  font-family: Arial, sans-serif;
+  background-color: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.subject-table thead {
+  background-color: #2563eb;
+  color: white;
+}
+
+.subject-table th,
+.subject-table td {
+  padding: 12px 15px;
+  text-align: center;
+}
+
+.subject-table th {
+  font-weight: bold;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+.subject-table tbody tr {
+  border-bottom: 1px solid #e5e7eb;
+  transition: background 0.3s ease;
+}
+
+.subject-table tbody tr:hover {
+  background-color: #f3f4f6;
+}
+
+.subject-table tbody tr:nth-child(even) {
+  background-color: #f9fafb;
+}
+
+/* Bouton Modifier */
+.btn-edit {
+  padding: 6px 12px;
+  margin: 5px;
+  width: 90px;
+  border: none;
+  background-color: #10b981;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-edit:hover {
+    
+  background-color: #059669;
+}
+
+/* Bouton Supprimer */
+.btn-delete {
+  padding: 6px 12px;
+  margin: 5px;
+  width: 90px;
+  border: none;
+  background-color: #ef4444;
+  color: white;
+  border-radius: 5px;
+  margin-left: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-delete:hover {
+  background-color: #dc2626;
+}
+.search-input {
+  width: 300px;
+  padding: 10px 15px;
+  margin-bottom: 20px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+/* Effet focus */
+.search-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+/* Placeholder style */
+.search-input::placeholder {
+  color: #9ca3af;
+}
+/* Titre */
+.form-title {
+  font-size: 18px;
+  margin-bottom: 15px;
+  color: #1f2937;
+  font-weight: 600;
+}
+
+/* Conteneur principal */
+.form-container {
+  background-color: #ffffff;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+  margin-bottom: 30px;
+  max-width: 600px;
+}
+
+/* Groupe inputs */
+.form-group {
+  display: grid;
+  gap: 15px;
+}
+
+/* Inputs */
+.form-group input {
+  padding: 10px 15px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+/* Focus effect */
+.form-group input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+/* Bouton */
+.form-button {
+  margin-top: 15px;
+  padding: 10px;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.form-button:hover {
+  background-color: #1d4ed8;
+}

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="%PUBLIC_URL%/favicon.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#3b82f6" />
+  <meta name="description" content="Scholaria - Système de gestion d'école moderne et complet" />
+  <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
+  <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Leaflet CSS for maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <title>Scholaria - Gestion École</title>
+
+  <!-- Meta tags for SEO -->
+  <meta name="keywords" content="Scholaria, école, gestion, éducation, étudiants, professeurs, administration" />
+  <meta name="author" content="Scholaria" />
+
+  <!-- Open Graph meta tags -->
+  <meta property="og:title" content="Scholaria - Gestion École" />
+  <meta property="og:description" content="Système de gestion d'école moderne et complet" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="%PUBLIC_URL%/og-image.png" />
+
+  <!-- Twitter Card meta tags -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Scholaria - Gestion École" />
+  <meta name="twitter:description" content="Système de gestion d'école moderne et complet" />
+  <meta name="twitter:image" content="%PUBLIC_URL%/twitter-image.png" />
+
+  <style>
+    /* Loading screen styles */
+    #loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      color: white;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .loading-spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid rgba(255, 255, 255, 0.3);
+      border-top: 4px solid white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+
+    .loading-text {
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    .loading-subtitle {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Hide loading screen when app loads */
+    .app-loaded #loading-screen {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s ease-out, visibility 0.5s ease-out;
+    }
+
+    /* Prevent FOUC (Flash of Unstyled Content) */
+    .app-loading {
+      opacity: 0;
+    }
+
+    .app-loaded .app-loading {
+      opacity: 1;
+      transition: opacity 0.3s ease-in;
+    }
+  </style>
+</head>
+
+<body>
+  <noscript>
+    <div style="text-align: center; padding: 50px; font-family: Arial, sans-serif;">
+      <h1>JavaScript requis</h1>
+      <p>Cette application nécessite JavaScript pour fonctionner correctement.</p>
+      <p>Veuillez activer JavaScript dans votre navigateur et recharger la page.</p>
+    </div>
+  </noscript>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Chargement du système...</div>
+    <div class="loading-subtitle">Veuillez patienter</div>
+  </div>
+
+  <!-- React App Root -->
+  <div id="root" class="app-loading"></div>
+
+  <script>
+    // Remove loading screen when app is ready
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        document.body.classList.add('app-loaded');
+      }, 500);
+    });
+
+    // Handle online/offline status
+    window.addEventListener('online', function () {
+      console.log('Application en ligne');
+      // You could show a toast notification here
+    });
+
+    window.addEventListener('offline', function () {
+      console.log('Application hors ligne');
+      // You could show an offline notification here
+    });
+
+    // Service Worker registration for PWA capabilities
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js')
+          .then(function (registration) {
+            console.log('SW registered: ', registration);
+          })
+          .catch(function (registrationError) {
+            console.log('SW registration failed: ', registrationError);
+          });
+      });
+    }
+  </script>
+</body>
+
+</html>

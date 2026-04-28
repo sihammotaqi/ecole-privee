@@ -1,0 +1,95 @@
+/* ============================================================
+   theme.css  —  Variables CSS globales dark / light mode
+   À importer une seule fois dans index.js ou App.js :
+   import './theme.css';
+   ============================================================ */
+
+/* ── LIGHT MODE (défaut) ──────────────────────────────────── */
+:root {
+  /* Fonds */
+  --bg-page:        #f0f2f9;
+  --bg-card:        #ffffff;
+  --bg-card-hover:  #f8f9ff;
+  --bg-thead:       #f8f9ff;
+  --bg-input:       #ffffff;
+  --bg-sidebar:     #1a1d2e;
+
+  /* Textes */
+  --text-primary:   #1a1d2e;
+  --text-secondary: #374151;
+  --text-muted:     #6b7280;
+  --text-placeholder: #9ca3af;
+
+  /* Bordures & séparateurs */
+  --border:         #e5e7eb;
+  --border-light:   #f3f4f6;
+
+  /* Accent */
+  --accent:         #4361ee;
+  --accent-hover:   #3451d1;
+  --accent-light:   #eff6ff;
+
+  /* Badges statut */
+  --badge-active-bg:   #d1fae5;
+  --badge-active-text: #065f46;
+  --badge-inactive-bg:   #fee2e2;
+  --badge-inactive-text: #991b1b;
+
+  /* Boutons icônes */
+  --btn-view-bg:  #eff6ff;
+  --btn-view-fg:  #3b82f6;
+  --btn-edit-bg:  #fef9c3;
+  --btn-edit-fg:  #b45309;
+  --btn-del-bg:   #fee2e2;
+  --btn-del-fg:   #dc2626;
+
+  /* Ombres */
+  --shadow-sm:  0 1px 4px rgba(0,0,0,.06);
+  --shadow-md:  0 2px 8px rgba(0,0,0,.07);
+  --shadow-lg:  0 20px 60px rgba(0,0,0,.12);
+}
+
+/* ── DARK MODE ────────────────────────────────────────────── */
+.dark {
+  /* Fonds */
+  --bg-page:        #0f1117;
+  --bg-card:        #1a1d2e;
+  --bg-card-hover:  #1e2235;
+  --bg-thead:       #141625;
+  --bg-input:       #1e2235;
+  --bg-sidebar:     #0f1117;
+
+  /* Textes */
+  --text-primary:   #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted:     #64748b;
+  --text-placeholder: #475569;
+
+  /* Bordures & séparateurs */
+  --border:         #2d3148;
+  --border-light:   #232640;
+
+  /* Accent (identique — la couleur de marque ne change pas) */
+  --accent:         #4361ee;
+  --accent-hover:   #5472f0;
+  --accent-light:   #1e2a5e;
+
+  /* Badges statut */
+  --badge-active-bg:   #064e3b;
+  --badge-active-text: #6ee7b7;
+  --badge-inactive-bg:   #450a0a;
+  --badge-inactive-text: #fca5a5;
+
+  /* Boutons icônes */
+  --btn-view-bg:  #1e2a5e;
+  --btn-view-fg:  #93c5fd;
+  --btn-edit-bg:  #3d2c00;
+  --btn-edit-fg:  #fcd34d;
+  --btn-del-bg:   #450a0a;
+  --btn-del-fg:   #fca5a5;
+
+  /* Ombres (plus marquées en dark) */
+  --shadow-sm:  0 1px 4px rgba(0,0,0,.3);
+  --shadow-md:  0 2px 8px rgba(0,0,0,.4);
+  --shadow-lg:  0 20px 60px rgba(0,0,0,.5);
+}

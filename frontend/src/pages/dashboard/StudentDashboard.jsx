@@ -12,6 +12,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { motion } from 'framer-motion';
 import { classNames } from '../../utils/classNames';
+import { useStudentDashboard } from '../../hooks/useDashboard';
 
 // ─── Animation Variants ──────────────────────────────────────────────────────
 const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.08 } } };
@@ -19,40 +20,41 @@ const item = { hidden: { y: 24, opacity: 0 }, show: { y: 0, opacity: 1 } };
 
 const StudentDashboard = () => {
   const { user } = useAuth();
+  const { data: dashData, isLoading } = useStudentDashboard();
 
-  const studentInfo = {
-    class: '3ème A',
-    studentNumber: 'STU2024001',
-    average: '15.2/20',
-    attendance: '95%',
-  };
+  const infoStats = dashData?.data ? [
+    { label: 'Classe', value: dashData.data.class_name, color: 'from-blue-500 to-indigo-600' },
+    { label: 'N° Élève', value: dashData.data.student_number, color: 'from-teal-400 to-emerald-600' },
+    { label: 'Moyenne', value: `${dashData.data.overall_average}/20`, color: 'from-violet-500 to-purple-700' },
+    { label: 'Présence', value: `${dashData.data.attendance_rate}%`, color: 'from-amber-400 to-orange-600' },
+  ] : [];
 
-  const infoStats = [
-    { label: 'Classe', value: studentInfo.class, color: 'from-blue-500 to-indigo-600' },
-    { label: 'N° Élève', value: studentInfo.studentNumber, color: 'from-teal-400 to-emerald-600' },
-    { label: 'Moyenne', value: studentInfo.average, color: 'from-violet-500 to-purple-700' },
-    { label: 'Présence', value: studentInfo.attendance, color: 'from-amber-400 to-orange-600' },
-  ];
+  const recentGrades = dashData?.data?.recent_grades?.map(g => ({
+    id: g.id,
+    subject: g.evaluation?.subject?.name ?? 'Matière',
+    evaluation: g.evaluation?.title ?? 'Évaluation',
+    grade: `${g.points_obtained}/20`,
+    date: new Date(g.created_at).toLocaleDateString('fr-FR'),
+    coefficient: g.evaluation?.coefficient ?? 1
+  })) ?? [];
 
-  const recentGrades = [
-    { id: 1, subject: 'Mathématiques', evaluation: 'Devoir Surveillé #3', grade: '16/20', date: '20 Jan 2024', coefficient: 2 },
-    { id: 2, subject: 'Physique', evaluation: 'TP Laboratoire', grade: '18/20', date: '18 Jan 2024', coefficient: 1 },
-    { id: 3, subject: 'Français', evaluation: 'Rédaction', grade: '14/20', date: '15 Jan 2024', coefficient: 3 },
-    { id: 4, subject: 'Histoire', evaluation: 'Examen', grade: '15/20', date: '12 Jan 2024', coefficient: 2 },
-  ];
+  const todaySchedule = dashData?.data?.today_schedule?.map(s => ({
+    id: s.id,
+    time: `${s.start_time.substring(0, 5)} – ${s.end_time.substring(0, 5)}`,
+    subject: s.subject?.name ?? 'Matière',
+    teacher: `Prof. ${s.teacher?.user?.last_name ?? 'Enseignant'}`,
+    room: s.room ?? 'Salle',
+    status: (new Date(`1970-01-01T${s.end_time}`) < new Date(`1970-01-01T${new Date().toTimeString().split(' ')[0]}`)) ? 'completed' : 'upcoming'
+  })) ?? [];
 
-  const todaySchedule = [
-    { id: 1, time: '08:00 – 09:30', subject: 'Mathématiques', teacher: 'Prof. Martin', room: 'Salle 101', status: 'completed' },
-    { id: 2, time: '10:00 – 11:30', subject: 'Physique', teacher: 'Prof. Dubois', room: 'Lab 201', status: 'current' },
-    { id: 3, time: '14:00 – 15:30', subject: 'Français', teacher: 'Prof. Bernard', room: 'Salle 105', status: 'upcoming' },
-    { id: 4, time: '16:00 – 17:30', subject: 'Sport', teacher: 'Prof. Laurent', room: 'Gymnase', status: 'upcoming' },
-  ];
-
-  const upcomingEvaluations = [
-    { id: 1, subject: 'Mathématiques', type: 'Examen Final', date: '28 Jan 2024', time: '08:00', room: 'Salle 101' },
-    { id: 2, subject: 'Physique', type: 'Devoir Surveillé', date: '30 Jan 2024', time: '10:00', room: 'Lab 201' },
-    { id: 3, subject: 'Français', type: 'Rédaction', date: '02 Fév 2024', time: '14:00', room: 'Salle 105' },
-  ];
+  const upcomingEvaluations = dashData?.data?.upcoming_evaluations?.map(e => ({
+    id: e.id,
+    subject: e.subject?.name ?? 'Matière',
+    type: e.type ?? 'Évaluation',
+    date: new Date(e.date).toLocaleDateString('fr-FR'),
+    time: e.time ?? '08:00',
+    room: e.room ?? 'Salle'
+  })) ?? [];
 
   const notifications = [
     { id: 1, message: 'Nouvelle note publiée en Mathématiques', time: 'Il y a 2 heures', icon: ChartBarIcon, color: 'text-blue-600 bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400' },
@@ -81,6 +83,14 @@ const StudentDashboard = () => {
       : status === 'current'
       ? 'bg-blue-50 border-blue-400 dark:bg-blue-900/20 dark:border-blue-500'
       : 'bg-white border-gray-100 dark:bg-gray-900 dark:border-gray-700';
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
+      </div>
+    );
+  }
 
   return (
     <motion.div variants={container} initial="hidden" animate="show" className="space-y-8">

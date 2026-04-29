@@ -1,4 +1,17 @@
-﻿import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
+import { PageHeader, Card, Button, Badge, Input, Select } from '../../components/ui';
+import { 
+  PlusIcon,
+  EyeIcon,
+  ArrowPathIcon,
+  MagnifyingGlassIcon,
+  BuildingLibraryIcon, // Virement
+  DocumentTextIcon, // Cheque
+  CreditCardIcon, // Carte
+  CurrencyDollarIcon, // Paypal
+  ChevronLeftIcon,
+  ChevronRightIcon
+} from '@heroicons/react/24/outline';
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
 const MOCK_PAYMENTS = [
@@ -13,16 +26,16 @@ const MOCK_PAYMENTS = [
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 const STATUS_CFG = {
-  completed: { label: 'Réglé',      bg: 'bg-emerald-500/15', text: 'text-emerald-400', dot: 'bg-emerald-400' },
-  pending:   { label: 'En attente', bg: 'bg-amber-500/15',   text: 'text-amber-400',   dot: 'bg-amber-400'   },
-  failed:    { label: 'Échoué',     bg: 'bg-red-500/15',     text: 'text-red-400',     dot: 'bg-red-400'     },
+  completed: { label: 'Réglé',      variant: 'success' },
+  pending:   { label: 'En attente', variant: 'warning' },
+  failed:    { label: 'Échoué',     variant: 'danger'  },
 };
 
 const METHOD_CFG = {
-  virement: { label: 'Virement',  icon: '🏦' },
-  cheque:   { label: 'Chèque',    icon: '📄' },
-  carte:    { label: 'Carte',     icon: '💳' },
-  paypal:   { label: 'PayPal',    icon: '🅿️' },
+  virement: { label: 'Virement',  icon: BuildingLibraryIcon },
+  cheque:   { label: 'Chèque',    icon: DocumentTextIcon },
+  carte:    { label: 'Carte',     icon: CreditCardIcon },
+  paypal:   { label: 'PayPal',    icon: CurrencyDollarIcon },
 };
 
 const PAGE_SIZE = 5;
@@ -35,19 +48,15 @@ const fmtDate = (d) => new Date(d).toLocaleDateString('fr-FR', { day: '2-digit',
 
 const StatusBadge = React.memo(({ status }) => {
   const c = STATUS_CFG[status] ?? STATUS_CFG.pending;
-  return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${c.bg} ${c.text}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${c.dot}`} />
-      {c.label}
-    </span>
-  );
+  return <Badge variant={c.variant}>{c.label}</Badge>;
 });
 
 const MethodBadge = React.memo(({ method }) => {
-  const m = METHOD_CFG[method] ?? { label: method, icon: '💰' };
+  const m = METHOD_CFG[method] ?? { label: method, icon: CurrencyDollarIcon };
+  const Icon = m.icon;
   return (
-    <span className="inline-flex items-center gap-1.5 text-slate-400 text-sm">
-      <span>{m.icon}</span>
+    <span className="inline-flex items-center gap-1.5 text-gray-500 dark:text-gray-400 text-sm font-medium">
+      <Icon className="w-4 h-4 text-gray-400 dark:text-gray-500" />
       {m.label}
     </span>
   );
@@ -55,27 +64,27 @@ const MethodBadge = React.memo(({ method }) => {
 
 const SortIcon = ({ col, sortKey, sortDir }) =>
   sortKey !== col
-    ? <span className="text-slate-600 text-xs">↕</span>
-    : <span className="text-indigo-400 text-xs">{sortDir === 'asc' ? '↑' : '↓'}</span>;
+    ? <span className="text-gray-300 dark:text-gray-600 text-xs opacity-0 group-hover:opacity-100 transition-opacity">↕</span>
+    : <span className="text-indigo-500 text-xs">{sortDir === 'asc' ? '↑' : '↓'}</span>;
 
 const PaymentRow = React.memo(({ payment, onRetry, onView }) => (
-  <tr className="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors group">
+  <tr className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50/50 dark:hover:bg-gray-800/50 transition-colors group">
     <td className="px-4 py-3.5">
-      <span className="text-indigo-400 font-mono text-sm font-medium">{payment.id}</span>
+      <span className="text-indigo-600 dark:text-indigo-400 font-mono text-sm font-bold">{payment.id}</span>
     </td>
     <td className="px-4 py-3.5">
       <div>
-        <p className="text-slate-200 font-medium text-sm">{payment.client}</p>
-        <p className="text-slate-500 text-xs font-mono">{payment.invoiceId}</p>
+        <p className="text-gray-900 dark:text-white font-bold text-sm">{payment.client}</p>
+        <p className="text-gray-500 dark:text-gray-400 text-xs font-mono">{payment.invoiceId}</p>
       </div>
     </td>
-    <td className="px-4 py-3.5 text-slate-300 text-sm">{fmtDate(payment.date)}</td>
+    <td className="px-4 py-3.5 text-gray-600 dark:text-gray-300 text-sm font-medium">{fmtDate(payment.date)}</td>
     <td className="px-4 py-3.5"><MethodBadge method={payment.method} /></td>
     <td className="px-4 py-3.5">
-      <span className="text-slate-500 font-mono text-xs">{payment.ref}</span>
+      <span className="text-gray-500 dark:text-gray-400 font-mono text-xs">{payment.ref}</span>
     </td>
     <td className="px-4 py-3.5">
-      <span className="text-slate-100 font-semibold font-mono">{fmt(payment.amount)}</span>
+      <span className="text-gray-900 dark:text-white font-bold font-mono">{fmt(payment.amount)}</span>
     </td>
     <td className="px-4 py-3.5"><StatusBadge status={payment.status} /></td>
     <td className="px-4 py-3.5">
@@ -84,23 +93,18 @@ const PaymentRow = React.memo(({ payment, onRetry, onView }) => (
           onClick={() => onView(payment)}
           aria-label={`Voir le paiement ${payment.id}`}
           title="Voir la facture"
-          className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-400 hover:bg-indigo-500/10 transition-colors"
+          className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors"
         >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
+          <EyeIcon className="w-5 h-5" />
         </button>
         {payment.status === 'failed' && (
           <button
             onClick={() => onRetry(payment)}
             aria-label={`Réessayer le paiement ${payment.id}`}
             title="Réessayer"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-amber-500/10 transition-colors"
+            className="p-1.5 rounded-lg text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/30 transition-colors"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
+            <ArrowPathIcon className="w-5 h-5" />
           </button>
         )}
       </div>
@@ -110,16 +114,7 @@ const PaymentRow = React.memo(({ payment, onRetry, onView }) => (
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-/**
- * PaymentsList – Liste complète des paiements reçus avec KPIs, recherche,
- * filtre de statut/méthode, tri de colonnes et pagination.
- *
- * Props (optionnelles) :
- *   onViewPayment   (payment) => void
- *   onRetryPayment  (payment) => void
- *   onRecordPayment () => void
- */
-const PaymentsList = ({ onViewPayment, onRetryPayment, onRecordPayment }) => {
+export default function PaymentsList({ onViewPayment, onRetryPayment, onRecordPayment }) {
   const [payments, setPayments]       = useState(MOCK_PAYMENTS);
   const [search, setSearch]           = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -127,20 +122,12 @@ const PaymentsList = ({ onViewPayment, onRetryPayment, onRecordPayment }) => {
   const [sortKey, setSortKey]         = useState('date');
   const [sortDir, setSortDir]         = useState('desc');
   const [page, setPage]               = useState(1);
-  const [toast, setToast]             = useState(null);
-
-  // ── Helpers ──────────────────────────────────────────────────────────
-  const showToast = useCallback((msg, type = 'success') => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 3000);
-  }, []);
 
   const handleRetry = useCallback((payment) => {
     onRetryPayment?.(payment);
     // Simulate optimistic update
     setPayments(prev => prev.map(p => p.id === payment.id ? { ...p, status: 'pending' } : p));
-    showToast(`Paiement ${payment.id} soumis à nouveau.`, 'info');
-  }, [onRetryPayment, showToast]);
+  }, [onRetryPayment]);
 
   // ── Sort toggle ───────────────────────────────────────────────────────
   const handleSort = useCallback((key) => {
@@ -198,128 +185,86 @@ const PaymentsList = ({ onViewPayment, onRetryPayment, onRecordPayment }) => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-4 sm:p-6 lg:p-8 font-sans">
-
-      {/* ── Toast ─────────────────────────────────────────────────────── */}
-      {toast && (
-        <div
-          role="alert"
-          className={`fixed top-4 right-4 z-50 flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl
-            text-sm font-medium border animate-[slideIn_0.3s_ease]
-            ${toast.type === 'success' ? 'bg-emerald-900/80 border-emerald-600/50 text-emerald-200'
-            : toast.type === 'info'    ? 'bg-indigo-900/80 border-indigo-600/50 text-indigo-200'
-            :                           'bg-red-900/80 border-red-600/50 text-red-200'}`}
-        >
-          <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
-          {toast.msg}
-        </div>
-      )}
+    <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
       {/* ── Header ────────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Paiements</h1>
-          <p className="text-slate-400 mt-1 text-sm">{stats.total} paiement{stats.total > 1 ? 's' : ''} enregistrés</p>
-        </div>
-        <button
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <PageHeader 
+          title="Paiements" 
+          subtitle={`${stats.total} paiement${stats.total > 1 ? 's' : ''} enregistrés`}
+        />
+        <Button
           onClick={onRecordPayment}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500
-            text-white text-sm font-semibold rounded-xl transition-all shadow-lg shadow-indigo-500/20
-            hover:shadow-indigo-500/40 hover:scale-[1.02] active:scale-95 focus-visible:outline-none
-            focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
-          aria-label="Enregistrer un nouveau paiement"
+          icon={PlusIcon}
         >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
           Enregistrer un paiement
-        </button>
+        </Button>
       </div>
 
       {/* ── KPI cards ─────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Réglés',      value: stats.completed, color: 'text-emerald-400', from: 'from-emerald-500/10' },
-          { label: 'En attente',  value: stats.pending,   color: 'text-amber-400',   from: 'from-amber-500/10'   },
-          { label: 'Échoués',     value: stats.failed,    color: 'text-red-400',     from: 'from-red-500/10'     },
-          { label: 'Reçus (total)', value: fmt(stats.received), color: 'text-indigo-400', from: 'from-indigo-500/10' },
+          { label: 'Réglés',      value: stats.completed, colorClass: 'text-emerald-600 dark:text-emerald-400', bgClass: 'bg-emerald-50 dark:bg-emerald-900/20', borderClass: 'border-emerald-100 dark:border-emerald-800/50' },
+          { label: 'En attente',  value: stats.pending,   colorClass: 'text-amber-600 dark:text-amber-400', bgClass: 'bg-amber-50 dark:bg-amber-900/20', borderClass: 'border-amber-100 dark:border-amber-800/50' },
+          { label: 'Échoués',     value: stats.failed,    colorClass: 'text-red-600 dark:text-red-400', bgClass: 'bg-red-50 dark:bg-red-900/20', borderClass: 'border-red-100 dark:border-red-800/50' },
+          { label: 'Reçus (total)', value: fmt(stats.received), colorClass: 'text-indigo-600 dark:text-indigo-400', bgClass: 'bg-indigo-50 dark:bg-indigo-900/20', borderClass: 'border-indigo-100 dark:border-indigo-800/50' },
         ].map(card => (
-          <div key={card.label}
-            className={`bg-gradient-to-br ${card.from} to-slate-800/60 border border-slate-700/50
-              rounded-2xl p-4 backdrop-blur-sm`}>
-            <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">{card.label}</p>
-            <p className={`${card.color} text-xl sm:text-2xl font-bold mt-1`}>{card.value}</p>
-          </div>
+          <Card key={card.label} padding="p-5" className={`${card.bgClass} border ${card.borderClass}`}>
+            <p className="text-gray-500 dark:text-gray-400 text-xs font-bold uppercase tracking-wider mb-1">{card.label}</p>
+            <p className={`${card.colorClass} text-2xl font-black`}>{card.value}</p>
+          </Card>
         ))}
       </div>
 
-      {/* ── Toolbar ───────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-5">
-        {/* Search */}
-        <div className="relative flex-1">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none"
-            fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <input
-            id="payment-search"
-            type="search"
-            placeholder="Client, référence, facture…"
-            value={search}
-            onChange={e => { setSearch(e.target.value); setPage(1); }}
-            className="w-full bg-slate-800/60 border border-slate-700/60 rounded-xl pl-9 pr-4 py-2.5
-              text-slate-200 placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500
-              focus:ring-1 focus:ring-indigo-500 transition-colors"
-            aria-label="Rechercher un paiement"
-          />
+      <Card padding="p-0" className="overflow-hidden">
+        {/* ── Toolbar ───────────────────────────────────────────────────── */}
+        <div className="p-4 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/30 flex flex-col sm:flex-row gap-4">
+          <div className="flex-1 min-w-[200px]">
+            <Input
+              icon={MagnifyingGlassIcon}
+              placeholder="Client, référence, facture…"
+              value={search}
+              onChange={e => { setSearch(e.target.value); setPage(1); }}
+            />
+          </div>
+          <div className="w-full sm:w-48">
+            <Select
+              value={statusFilter}
+              onChange={e => { setStatusFilter(e.target.value); setPage(1); }}
+              options={[
+                { value: 'all', label: 'Tous les statuts' },
+                { value: 'completed', label: 'Réglés' },
+                { value: 'pending', label: 'En attente' },
+                { value: 'failed', label: 'Échoués' },
+              ]}
+            />
+          </div>
+          <div className="w-full sm:w-48">
+            <Select
+              value={methodFilter}
+              onChange={e => { setMethodFilter(e.target.value); setPage(1); }}
+              options={[
+                { value: 'all', label: 'Toutes les méthodes' },
+                { value: 'virement', label: 'Virement' },
+                { value: 'cheque', label: 'Chèque' },
+                { value: 'carte', label: 'Carte' },
+                { value: 'paypal', label: 'PayPal' },
+              ]}
+            />
+          </div>
         </div>
-        {/* Status */}
-        <select
-          id="payment-status-filter"
-          value={statusFilter}
-          onChange={e => { setStatusFilter(e.target.value); setPage(1); }}
-          className="bg-slate-800/60 border border-slate-700/60 rounded-xl px-4 py-2.5
-            text-slate-300 text-sm focus:outline-none focus:border-indigo-500 focus:ring-1
-            focus:ring-indigo-500 transition-colors cursor-pointer"
-          aria-label="Filtrer par statut"
-        >
-          <option value="all">Tous les statuts</option>
-          <option value="completed">Réglés</option>
-          <option value="pending">En attente</option>
-          <option value="failed">Échoués</option>
-        </select>
-        {/* Method */}
-        <select
-          id="payment-method-filter"
-          value={methodFilter}
-          onChange={e => { setMethodFilter(e.target.value); setPage(1); }}
-          className="bg-slate-800/60 border border-slate-700/60 rounded-xl px-4 py-2.5
-            text-slate-300 text-sm focus:outline-none focus:border-indigo-500 focus:ring-1
-            focus:ring-indigo-500 transition-colors cursor-pointer"
-          aria-label="Filtrer par méthode de paiement"
-        >
-          <option value="all">Toutes les méthodes</option>
-          <option value="virement">Virement</option>
-          <option value="cheque">Chèque</option>
-          <option value="carte">Carte</option>
-          <option value="paypal">PayPal</option>
-        </select>
-      </div>
 
-      {/* ── Table ─────────────────────────────────────────────────────── */}
-      <div className="bg-slate-800/40 border border-slate-700/50 rounded-2xl backdrop-blur-sm overflow-hidden">
+        {/* ── Table ─────────────────────────────────────────────────────── */}
         <div className="overflow-x-auto">
-          <table className="w-full" aria-label="Liste des paiements">
+          <table className="w-full min-w-[800px]" aria-label="Liste des paiements">
             <thead>
-              <tr className="border-b border-slate-700/60 bg-slate-800/60">
+              <tr className="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
                 {COLS.map(col => (
                   <th
                     key={col.key} scope="col"
                     onClick={() => handleSort(col.key)}
-                    className="px-4 py-3 text-left text-xs font-semibold text-slate-400 uppercase
-                      tracking-wider cursor-pointer select-none hover:text-slate-200 transition-colors"
+                    className="px-4 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase
+                      tracking-wider cursor-pointer select-none hover:text-gray-700 dark:hover:text-gray-200 transition-colors group"
                     aria-sort={sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                   >
                     <span className="inline-flex items-center gap-1.5">
@@ -328,7 +273,7 @@ const PaymentsList = ({ onViewPayment, onRetryPayment, onRecordPayment }) => {
                     </span>
                   </th>
                 ))}
-                <th scope="col" className="px-4 py-3 text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                <th scope="col" className="px-4 py-3 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
@@ -336,11 +281,8 @@ const PaymentsList = ({ onViewPayment, onRetryPayment, onRecordPayment }) => {
             <tbody>
               {paginated.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-16 text-center text-slate-500">
-                    <svg className="w-10 h-10 mx-auto mb-3 opacity-40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-                        d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                    </svg>
+                  <td colSpan={8} className="px-4 py-16 text-center text-gray-500 dark:text-gray-400">
+                    <DocumentTextIcon className="w-12 h-12 mx-auto mb-3 opacity-40" />
                     Aucun paiement trouvé
                   </td>
                 </tr>
@@ -360,31 +302,29 @@ const PaymentsList = ({ onViewPayment, onRetryPayment, onRecordPayment }) => {
 
         {/* ── Pagination ─────────────────────────────────────────────── */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-slate-700/50">
-            <p className="text-slate-500 text-xs">
+          <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+            <p className="text-gray-500 dark:text-gray-400 text-sm font-medium">
               {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, processed.length)} sur {processed.length}
             </p>
             <div className="flex items-center gap-1" role="navigation" aria-label="Pagination">
               <button
                 onClick={() => setPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700
+                className="p-1.5 rounded-lg text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-700
                   disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 aria-label="Page précédente"
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-                </svg>
+                <ChevronLeftIcon className="w-5 h-5" />
               </button>
               {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
                 <button
                   key={p}
                   onClick={() => setPage(p)}
                   aria-current={p === currentPage ? 'page' : undefined}
-                  className={`w-7 h-7 rounded-lg text-xs font-medium transition-colors
+                  className={`min-w-[32px] h-8 rounded-lg text-sm font-bold transition-colors
                     ${p === currentPage
-                      ? 'bg-indigo-600 text-white shadow shadow-indigo-500/30'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-700'}`}
+                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+                      : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-700'}`}
                 >
                   {p}
                 </button>
@@ -392,27 +332,16 @@ const PaymentsList = ({ onViewPayment, onRetryPayment, onRecordPayment }) => {
               <button
                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700
+                className="p-1.5 rounded-lg text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-700
                   disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 aria-label="Page suivante"
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
+                <ChevronRightIcon className="w-5 h-5" />
               </button>
             </div>
           </div>
         )}
-      </div>
-
-      <style>{`
-        @keyframes slideIn {
-          from { opacity: 0; transform: translateX(1rem); }
-          to   { opacity: 1; transform: translateX(0); }
-        }
-      `}</style>
+      </Card>
     </div>
   );
-};
-
-export default PaymentsList;
+}

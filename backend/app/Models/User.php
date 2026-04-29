@@ -123,9 +123,9 @@ class User extends Authenticatable implements MustVerifyEmail
     /**
      * Get the parent record associated with the user.
      */
-    public function parent()
+    public function schoolParent()
     {
-        return $this->hasOne(parent::class);
+        return $this->hasOne(SchoolParent::class);
     }
 
     /**
@@ -300,13 +300,13 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Get the permissions for the user.
+     * Get all permission names for the user (from Spatie).
      *
      * @return \Illuminate\Support\Collection
      */
-    public function getAllPermissions()
+    public function getPermissionNames(): \Illuminate\Support\Collection
     {
-        return $this->getAllPermissions()->pluck('name');
+        return $this->getPermissionsViaRoles()->pluck('name');
     }
 
     /**

@@ -20,6 +20,14 @@ class Teacher extends Model
         'salary',
     ];
 
+    protected $casts = [
+        'hire_date'        => 'date',
+        'salary'           => 'decimal:2',
+        'experience_years' => 'integer',
+    ];
+
+    // ─── Relationships ────────────────────────────────────────────────────────
+
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -29,5 +37,45 @@ class Teacher extends Model
     {
         return $this->belongsToMany(AcademicClass::class, 'class_subject_teacher', 'teacher_id', 'class_id')
             ->withPivot('subject_id');
+    }
+
+    public function subjects()
+    {
+        return $this->belongsToMany(Subject::class, 'class_subject_teacher', 'teacher_id', 'subject_id')
+            ->withPivot('class_id')
+            ->distinct();
+    }
+
+    public function evaluations()
+    {
+        return $this->hasMany(Evaluation::class);
+    }
+
+    public function schedules()
+    {
+        return $this->hasMany(Schedule::class);
+    }
+
+    public function classSubjectTeacher()
+    {
+        return $this->hasMany(ClassSubjectTeacher::class);
+    }
+
+    // ─── Helpers ──────────────────────────────────────────────────────────────
+
+    /**
+     * Get the teacher's full name via user relationship.
+     */
+    public function getFullNameAttribute(): string
+    {
+        return $this->user?->full_name ?? '';
+    }
+
+    /**
+     * Get distinct subjects this teacher teaches.
+     */
+    public function getUniqueSubjectsAttribute()
+    {
+        return $this->subjects()->distinct()->get();
     }
 }

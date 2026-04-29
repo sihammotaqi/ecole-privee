@@ -34,10 +34,10 @@ class Permission extends SpatiePermission
         'deleted_at' => 'datetime',
     ];
 
-    public function roles(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
-    {
-        return $this->belongsToMany(Role::class, 'role_permission');
-    }
+    // NOTE: Do NOT override roles() here.
+    // Spatie's parent SpatiePermission already defines it correctly using the
+    // 'role_has_permissions' pivot table from config/permission.php.
+    // Overriding it with 'role_permission' was breaking all permission checks.
 
     /**
      * Scope a query to filter by module.

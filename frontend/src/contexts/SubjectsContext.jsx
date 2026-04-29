@@ -1,66 +1,42 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext } from 'react';
+import { useSubjects as useSubjectsQuery, useCreateSubject, useUpdateSubject, useDeleteSubject } from '../hooks/useClasses';
 
-// ─── Données initiales (les mêmes que SubjectsList) ───────────────────────────
-const INITIAL_SUBJECTS = [
-  { id: 1, nom: 'Mathématiques',     code: 'MATH101', coefficient: 4, enseignant: '' },
-  { id: 2, nom: 'Physique',          code: 'PHY102',  coefficient: 3, enseignant: '' },
-  { id: 3, nom: 'Français',          code: 'FRA103',  coefficient: 4, enseignant: '' },
-  { id: 4, nom: 'Histoire-Géo',      code: 'HGE104',  coefficient: 3, enseignant: '' },
-  { id: 5, nom: 'Anglais',           code: 'ANG105',  coefficient: 2, enseignant: '' },
-  { id: 6, nom: 'Physique-Chimie',   code: 'PCH106',  coefficient: 3, enseignant: '' },
-  { id: 7, nom: 'SVT',               code: 'SVT107',  coefficient: 3, enseignant: '' },
-  { id: 8, nom: 'EPS',               code: 'EPS108',  coefficient: 2, enseignant: '' },
-  { id: 9, nom: 'Philosophie',       code: 'PHI109',  coefficient: 3, enseignant: '' },
-  { id: 10, nom: 'Informatique',     code: 'INF110',  coefficient: 2, enseignant: '' },
-];
-
-// ─── Création du Context ──────────────────────────────────────────────────────
+// ─── Context ──────────────────────────────────────────────────────────────────
 const SubjectsContext = createContext(null);
 
 /**
- * SubjectsProvider  —  À placer dans App.jsx autour de tout le routing.
- * Expose :
- *   subjects        → liste complète des matières
- *   addSubject      → ajouter une matière
- *   updateSubject   → modifier une matière existante
- *   deleteSubject   → supprimer une matière
- *   subjectNames    → tableau simple des noms (pour les <select>)
+ * SubjectsProvider — wraps the app and provides real API-backed subjects.
+ * Replaces the previous mock INITIAL_SUBJECTS array.
  */
 export const SubjectsProvider = ({ children }) => {
-  const [subjects, setSubjects] = useState(INITIAL_SUBJECTS);
+  const { data, isLoading } = useSubjectsQuery();
+  const createSubject  = useCreateSubject();
+  const updateSubject  = useUpdateSubject;   // returns a factory — call per-ID
+  const deleteSubject  = useDeleteSubject();
 
-  const addSubject = (subject) => {
-    setSubjects(prev => [...prev, { ...subject, id: Date.now() }]);
-  };
+  const subjects     = data?.data ?? [];
+  const subjectNames = subjects.map((s) => s.name);
 
-  const updateSubject = (id, updated) => {
-    setSubjects(prev =>
-      prev.map(s => s.id === id ? { ...s, ...updated } : s)
-    );
-  };
-
-  const deleteSubject = (id) => {
-    setSubjects(prev => prev.filter(s => s.id !== id));
-  };
-
-  // Liste des noms uniquement — utilisée par les <select> dans CreateTeacher/EditTeacher
-  const subjectNames = subjects.map(s => s.nom);
+  const addSubject    = (subject) => createSubject.mutate(subject);
+  const editSubject   = (id, updated) => updateSubject(id).mutate(updated);
+  const removeSubject = (id) => deleteSubject.mutate(id);
 
   return (
-    <SubjectsContext.Provider value={{ subjects, subjectNames, addSubject, updateSubject, deleteSubject }}>
+    <SubjectsContext.Provider
+      value={{ subjects, subjectNames, isLoading, addSubject, editSubject, deleteSubject: removeSubject }}
+    >
       {children}
     </SubjectsContext.Provider>
   );
 };
 
-/**
- * Hook d'accès au context — à utiliser dans n'importe quel composant enfant.
- * Usage : const { subjects, subjectNames } = useSubjects();
- */
-export const useSubjects = () => {
+export const useSubjectsContext = () => {
   const ctx = useContext(SubjectsContext);
-  if (!ctx) throw new Error('useSubjects doit être utilisé à l\'intérieur de <SubjectsProvider>');
+  if (!ctx) throw new Error('useSubjectsContext must be used within <SubjectsProvider>');
   return ctx;
 };
+
+// Keep the old export name for backward-compat
+export const useSubjects = useSubjectsContext;
 
 export default SubjectsContext;

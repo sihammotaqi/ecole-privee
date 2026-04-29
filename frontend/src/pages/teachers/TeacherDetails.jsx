@@ -1,7 +1,18 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { Card, Badge, Button } from '../../components/ui';
+import { 
+  ArrowLeftIcon, 
+  PencilIcon,
+  UserIcon,
+  CalendarIcon,
+  AcademicCapIcon,
+  UserGroupIcon,
+  ChartBarIcon,
+  BookOpenIcon,
+  ClockIcon
+} from '@heroicons/react/24/outline';
 
-/* ───────── MOCK DATA ───────── */
 const MOCK_TEACHERS = {
   1: {
     id: 1, firstName: 'Sophie', lastName: 'Martin', email: 'sophie.martin@school.fr',
@@ -19,67 +30,15 @@ const MOCK_TEACHERS = {
   },
 };
 
-const DAY_COLORS = { Lundi:'#4361ee', Mardi:'#7209b7', Mercredi:'#f72585', Jeudi:'#e76f51', Vendredi:'#2ec4b6' };
+const DAY_COLORS = { 
+  Lundi: 'bg-blue-500', 
+  Mardi: 'bg-purple-500', 
+  Mercredi: 'bg-pink-500', 
+  Jeudi: 'bg-orange-500', 
+  Vendredi: 'bg-teal-500' 
+};
 
-const styles = `
-  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-
-  .td-root { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-page); min-height: 100vh; padding: 2rem; transition: background .25s; }
-  .td-back { display: inline-flex; align-items: center; gap: .5rem; color: var(--accent); font-weight: 600; font-size: .9rem; cursor: pointer; margin-bottom: 1.5rem; border: none; background: none; padding: 0; }
-  .td-back:hover { text-decoration: underline; }
-
-  .td-hero { background: linear-gradient(135deg, #1a1d2e 0%, #2d3160 100%); border-radius: 20px; padding: 2.5rem; color: #fff; display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; margin-bottom: 1.5rem; position: relative; overflow: hidden; }
-  .td-hero::before { content:''; position:absolute; right:-40px; top:-40px; width:200px; height:200px; border-radius:50%; background:rgba(67,97,238,.3); }
-  .td-hero::after { content:''; position:absolute; right:40px; bottom:-60px; width:150px; height:150px; border-radius:50%; background:rgba(114,9,183,.2); }
-  .td-hero-avatar { width: 90px; height: 90px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800; border: 4px solid rgba(255,255,255,.3); flex-shrink: 0; position: relative; z-index: 1; }
-  .td-hero-info { flex: 1; position: relative; z-index: 1; }
-  .td-hero-name { font-size: 1.8rem; font-weight: 800; margin: 0 0 .25rem; }
-  .td-hero-subject { font-size: .95rem; opacity: .8; margin: 0 0 .75rem; }
-  .td-hero-badges { display: flex; gap: .5rem; flex-wrap: wrap; }
-  .td-hero-badge { padding: .3rem .9rem; border-radius: 20px; font-size: .78rem; font-weight: 600; background: rgba(255,255,255,.15); backdrop-filter: blur(4px); }
-  .td-hero-badge.active { background: rgba(6,214,160,.25); color: #06d6a0; }
-  .td-hero-actions { display: flex; gap: .75rem; position: relative; z-index: 1; }
-  .td-btn { padding: .6rem 1.3rem; border-radius: 10px; border: none; cursor: pointer; font-weight: 600; font-size: .88rem; display: flex; align-items: center; gap: .4rem; transition: transform .1s, opacity .2s; }
-  .td-btn:hover { transform: translateY(-1px); opacity: .9; }
-  .td-btn-primary { background: var(--accent); color: #fff; }
-  .td-btn-outline { background: rgba(255,255,255,.15); color: #fff; border: 1.5px solid rgba(255,255,255,.3); }
-
-  .td-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; }
-  .td-card { background: var(--bg-card); border-radius: 16px; padding: 1.5rem; box-shadow: var(--shadow-md); }
-  .td-card-title { font-size: 1rem; font-weight: 700; color: var(--text-primary); margin: 0 0 1.2rem; display: flex; align-items: center; gap: .5rem; }
-  .td-info-row { display: flex; justify-content: space-between; align-items: center; padding: .6rem 0; border-bottom: 1px solid var(--border-light); }
-  .td-info-row:last-child { border-bottom: none; }
-  .td-info-label { font-size: .82rem; color: var(--text-placeholder); font-weight: 500; }
-  .td-info-val { font-size: .88rem; font-weight: 600; color: var(--text-secondary); text-align: right; max-width: 60%; }
-
-  .td-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-bottom: 1.5rem; }
-  .td-stat { background: var(--bg-card); border-radius: 12px; padding: 1.1rem; text-align: center; box-shadow: var(--shadow-md); }
-  .td-stat-num { font-size: 1.6rem; font-weight: 800; color: var(--accent); }
-  .td-stat-lbl { font-size: .75rem; color: var(--text-muted); margin-top: .2rem; }
-
-  .td-classes { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
-  .td-class-tag { padding: .3rem .8rem; background: var(--accent-light); color: var(--accent); border-radius: 8px; font-size: .8rem; font-weight: 600; }
-
-  .td-schedule-item { display: flex; align-items: center; gap: 1rem; padding: .75rem; border-radius: 10px; background: var(--bg-card-hover); margin-bottom: .6rem; }
-  .td-schedule-day { width: 80px; text-align: center; padding: .35rem .6rem; border-radius: 8px; font-size: .75rem; font-weight: 700; color: #fff; flex-shrink: 0; }
-  .td-schedule-time { font-size: .82rem; font-weight: 600; color: var(--text-secondary); }
-  .td-schedule-meta { font-size: .78rem; color: var(--text-muted); }
-
-  .td-tab-bar { display: flex; gap: .5rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border); }
-  .td-tab { padding: .6rem 1.2rem; border: none; background: none; cursor: pointer; font-size: .9rem; font-weight: 600; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all .15s; }
-  .td-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-
-  @media (max-width: 768px) {
-    .td-root { padding: 1rem; }
-    .td-grid { grid-template-columns: 1fr; }
-    .td-stats { grid-template-columns: repeat(3,1fr); }
-    .td-hero { flex-direction: column; text-align: center; }
-    .td-hero-badges { justify-content: center; }
-    .td-hero-actions { justify-content: center; }
-  }
-`;
-
-const TeacherDetails = () => {
+export default function TeacherDetails() {
   const params = useParams();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('info');
@@ -88,69 +47,116 @@ const TeacherDetails = () => {
 
   const go = (path) => navigate(path);
 
-  const avatarBg = '#4361ee';
-
   return (
-    <>
-      <style>{styles}</style>
-      <div className="td-root">
-        <button className="td-back" onClick={() => go('/teachers')}>
-          <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
-          Retour à la liste
-        </button>
+    <div className="max-w-6xl mx-auto">
+      <button 
+        onClick={() => go('/teachers')}
+        className="flex items-center gap-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors mb-6 font-medium text-sm"
+      >
+        <ArrowLeftIcon className="w-4 h-4" />
+        Retour à la liste
+      </button>
 
-        {/* Hero Banner */}
-        <div className="td-hero">
-          <div className="td-hero-avatar" style={{ background: avatarBg }}>{teacher.avatar}</div>
-          <div className="td-hero-info">
-            <h1 className="td-hero-name">{teacher.firstName} {teacher.lastName}</h1>
-            <p className="td-hero-subject">📚 {teacher.subject}</p>
-            <div className="td-hero-badges">
-              <span className={`td-hero-badge ${teacher.status === 'active' ? 'active' : ''}`}>
-                {teacher.status === 'active' ? '✓ Actif' : '⏸ Inactif'}
-              </span>
-              <span className="td-hero-badge">📅 Depuis {new Date(teacher.hireDate).getFullYear()}</span>
-              <span className="td-hero-badge">👩‍🎓 {teacher.stats.studentsCount} élèves</span>
-            </div>
+      {/* Hero Banner */}
+      <div className="bg-gradient-to-br from-indigo-900 via-indigo-800 to-blue-900 rounded-3xl p-8 sm:p-10 text-white flex flex-col sm:flex-row items-center sm:items-start gap-8 mb-8 relative overflow-hidden shadow-xl">
+        {/* Decorative elements */}
+        <div className="absolute -top-24 -right-24 w-64 h-64 bg-blue-500/20 rounded-full blur-3xl"></div>
+        <div className="absolute -bottom-24 right-32 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl"></div>
+
+        <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-4xl sm:text-5xl font-bold border-4 border-white/20 flex-shrink-0 relative z-10 shadow-lg">
+          {teacher.avatar}
+        </div>
+        
+        <div className="flex-1 text-center sm:text-left relative z-10">
+          <h1 className="text-3xl sm:text-4xl font-bold mb-2">{teacher.firstName} {teacher.lastName}</h1>
+          <p className="text-indigo-200 text-lg mb-6 flex items-center justify-center sm:justify-start gap-2">
+            <BookOpenIcon className="w-5 h-5" />
+            {teacher.subject}
+          </p>
+          
+          <div className="flex flex-wrap justify-center sm:justify-start gap-3">
+            <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md ${teacher.status === 'active' ? 'bg-green-500/20 text-green-300 border border-green-500/30' : 'bg-white/10 text-white/80 border border-white/20'}`}>
+              <span className={`w-1.5 h-1.5 rounded-full mr-2 ${teacher.status === 'active' ? 'bg-green-400' : 'bg-gray-400'}`}></span>
+              {teacher.status === 'active' ? 'Actif' : 'Inactif'}
+            </span>
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-white/90 backdrop-blur-md border border-white/20">
+              <CalendarIcon className="w-3.5 h-3.5 mr-1.5" />
+              Depuis {new Date(teacher.hireDate).getFullYear()}
+            </span>
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-white/90 backdrop-blur-md border border-white/20">
+              <UserGroupIcon className="w-3.5 h-3.5 mr-1.5" />
+              {teacher.stats.studentsCount} élèves
+            </span>
           </div>
-          <div className="td-hero-actions">
-            <button className="td-btn td-btn-outline" onClick={() => go(`/teachers/${teacher.id}/edit`)}>
-              <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-              Modifier
-            </button>
+        </div>
+        
+        <div className="relative z-10 w-full sm:w-auto flex justify-center sm:justify-end mt-4 sm:mt-0">
+          <Button onClick={() => go(`/teachers/${teacher.id}/edit`)} className="bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-md transition-all shadow-sm">
+            <PencilIcon className="w-4 h-4 mr-2" />
+            Modifier
+          </Button>
+        </div>
+      </div>
+
+      {/* Stats Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+        <Card padding="p-6" className="text-center group hover:border-blue-200 dark:hover:border-blue-800 transition-colors">
+          <div className="w-10 h-10 mx-auto bg-blue-50 dark:bg-blue-900/30 text-blue-500 dark:text-blue-400 rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+            <UserGroupIcon className="w-5 h-5" />
           </div>
-        </div>
+          <div className="text-3xl font-bold text-gray-900 dark:text-white mb-1">{teacher.stats.studentsCount}</div>
+          <div className="text-sm text-gray-500 dark:text-gray-400 font-medium">Élèves</div>
+        </Card>
+        <Card padding="p-6" className="text-center group hover:border-indigo-200 dark:hover:border-indigo-800 transition-colors">
+          <div className="w-10 h-10 mx-auto bg-indigo-50 dark:bg-indigo-900/30 text-indigo-500 dark:text-indigo-400 rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+            <ChartBarIcon className="w-5 h-5" />
+          </div>
+          <div className="text-3xl font-bold text-gray-900 dark:text-white mb-1">{teacher.stats.avgGrade}<span className="text-lg text-gray-400 font-semibold">/20</span></div>
+          <div className="text-sm text-gray-500 dark:text-gray-400 font-medium">Moyenne classe</div>
+        </Card>
+        <Card padding="p-6" className="text-center group hover:border-purple-200 dark:hover:border-purple-800 transition-colors">
+          <div className="w-10 h-10 mx-auto bg-purple-50 dark:bg-purple-900/30 text-purple-500 dark:text-purple-400 rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+            <ClockIcon className="w-5 h-5" />
+          </div>
+          <div className="text-3xl font-bold text-gray-900 dark:text-white mb-1">{teacher.stats.coursesCount}</div>
+          <div className="text-sm text-gray-500 dark:text-gray-400 font-medium">Cours / semaine</div>
+        </Card>
+      </div>
 
-        {/* Stats Row */}
-        <div className="td-stats">
-          {[
-            { num: teacher.stats.studentsCount, lbl: 'Élèves' },
-            { num: teacher.stats.avgGrade + '/20', lbl: 'Moyenne classe' },
-            { num: teacher.stats.coursesCount, lbl: 'Cours / semaine' },
-          ].map(s => (
-            <div key={s.lbl} className="td-stat">
-              <div className="td-stat-num">{s.num}</div>
-              <div className="td-stat-lbl">{s.lbl}</div>
-            </div>
-          ))}
-        </div>
+      {/* Tabs */}
+      <div className="flex gap-2 mb-6 border-b border-gray-200 dark:border-gray-800 overflow-x-auto hide-scrollbar">
+        {[
+          { id: 'info', label: 'Informations', Icon: UserIcon },
+          { id: 'schedule', label: 'Emploi du temps', Icon: CalendarIcon },
+          { id: 'classes', label: 'Classes', Icon: AcademicCapIcon }
+        ].map(tab => (
+          <button 
+            key={tab.id} 
+            className={`flex items-center gap-2 px-5 py-3.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap
+              ${activeTab === tab.id 
+                ? 'border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400' 
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 dark:hover:border-gray-600'
+              }`}
+            onClick={() => setActiveTab(tab.id)}
+          >
+            <tab.Icon className={`w-4 h-4 ${activeTab === tab.id ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'}`} />
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
-        {/* Tabs */}
-        <div className="td-tab-bar">
-          {['info', 'schedule', 'classes'].map(tab => (
-            <button key={tab} className={`td-tab ${activeTab === tab ? 'active' : ''}`}
-              onClick={() => setActiveTab(tab)}>
-              {{ info: '👤 Infos', schedule: '📅 Emploi du temps', classes: '🏫 Classes' }[tab]}
-            </button>
-          ))}
-        </div>
-
-        {/* Tab Content */}
-        <div className="td-grid">
-          {activeTab === 'info' && (
-            <>
-              <div className="td-card">
-                <div className="td-card-title">📋 Informations personnelles</div>
+      {/* Tab Content */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in duration-300">
+        {activeTab === 'info' && (
+          <>
+            <Card padding="p-0" className="lg:col-span-1 overflow-hidden">
+              <div className="p-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/20">
+                <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                  <UserIcon className="w-5 h-5 text-gray-400" />
+                  Informations personnelles
+                </h3>
+              </div>
+              <div className="p-5 flex flex-col gap-4">
                 {[
                   ['Prénom', teacher.firstName],
                   ['Nom', teacher.lastName],
@@ -159,61 +165,98 @@ const TeacherDetails = () => {
                   ['Téléphone', teacher.phone],
                   ['Adresse', teacher.address],
                 ].map(([label, val]) => (
-                  <div key={label} className="td-info-row">
-                    <span className="td-info-label">{label}</span>
-                    <span className="td-info-val">{val}</span>
+                  <div key={label} className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 border-b border-gray-50 dark:border-gray-800/50 pb-3 last:border-0 last:pb-0">
+                    <span className="text-sm font-medium text-gray-500 dark:text-gray-400">{label}</span>
+                    <span className="text-sm font-semibold text-gray-900 dark:text-white sm:text-right">{val}</span>
                   </div>
                 ))}
               </div>
-              <div className="td-card">
-                <div className="td-card-title">🏫 Informations professionnelles</div>
-                {[
-                  ['Matière', teacher.subject],
-                  ['Date d\'embauche', new Date(teacher.hireDate).toLocaleDateString('fr-FR')],
-                  ['Statut', teacher.status === 'active' ? 'Actif' : 'Inactif'],
-                ].map(([label, val]) => (
-                  <div key={label} className="td-info-row">
-                    <span className="td-info-label">{label}</span>
-                    <span className="td-info-val">{val}</span>
-                  </div>
-                ))}
-                <div style={{ marginTop: '1rem' }}>
-                  <div className="td-info-label" style={{ marginBottom: '.5rem' }}>Bio</div>
-                  <p style={{ fontSize: '.88rem', color: '#374151', lineHeight: '1.6', margin: 0 }}>{teacher.bio}</p>
-                </div>
-              </div>
-            </>
-          )}
+            </Card>
 
-          {activeTab === 'schedule' && (
-            <div className="td-card" style={{ gridColumn: '1 / -1' }}>
-              <div className="td-card-title">📅 Emploi du temps</div>
-              {teacher.schedule.map((s, i) => (
-                <div key={i} className="td-schedule-item">
-                  <div className="td-schedule-day" style={{ background: DAY_COLORS[s.day] || '#4361ee' }}>{s.day}</div>
-                  <div style={{ flex: 1 }}>
-                    <div className="td-schedule-time">{s.class}</div>
-                    <div className="td-schedule-meta">{s.time} · {s.room}</div>
+            <Card padding="p-0" className="lg:col-span-2 overflow-hidden flex flex-col">
+              <div className="p-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/20">
+                <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                  <AcademicCapIcon className="w-5 h-5 text-gray-400" />
+                  Informations professionnelles
+                </h3>
+              </div>
+              <div className="p-5 flex flex-col gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 border border-gray-100 dark:border-gray-800">
+                    <div className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Matière</div>
+                    <div className="font-semibold text-gray-900 dark:text-white">{teacher.subject}</div>
+                  </div>
+                  <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 border border-gray-100 dark:border-gray-800">
+                    <div className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Date d'embauche</div>
+                    <div className="font-semibold text-gray-900 dark:text-white">{new Date(teacher.hireDate).toLocaleDateString('fr-FR')}</div>
                   </div>
                 </div>
-              ))}
+                
+                <div className="mt-2">
+                  <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Biographie</h4>
+                  <div className="bg-blue-50 dark:bg-blue-900/10 rounded-xl p-4 border border-blue-100 dark:border-blue-900/30">
+                    <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed m-0">{teacher.bio}</p>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </>
+        )}
+
+        {activeTab === 'schedule' && (
+          <Card padding="p-0" className="lg:col-span-3 overflow-hidden">
+            <div className="p-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/20">
+              <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                <CalendarIcon className="w-5 h-5 text-gray-400" />
+                Emploi du temps
+              </h3>
             </div>
-          )}
+            <div className="p-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {teacher.schedule.map((s, i) => (
+                  <div key={i} className="flex items-stretch bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                    <div className={`w-24 ${DAY_COLORS[s.day] || 'bg-blue-500'} flex items-center justify-center flex-shrink-0 relative overflow-hidden`}>
+                      <div className="absolute inset-0 bg-black/10"></div>
+                      <span className="text-white font-bold text-sm tracking-wider uppercase relative z-10">{s.day}</span>
+                    </div>
+                    <div className="p-4 flex-1 flex flex-col justify-center">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-bold text-gray-900 dark:text-white text-lg">{s.class}</span>
+                        <Badge variant="gray">{s.room}</Badge>
+                      </div>
+                      <div className="flex items-center text-sm font-medium text-gray-500 dark:text-gray-400 gap-1.5">
+                        <ClockIcon className="w-4 h-4" />
+                        {s.time}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Card>
+        )}
 
-          {activeTab === 'classes' && (
-            <div className="td-card" style={{ gridColumn: '1 / -1' }}>
-              <div className="td-card-title">🏫 Classes assignées</div>
-              <div className="td-classes">
+        {activeTab === 'classes' && (
+          <Card padding="p-0" className="lg:col-span-3 overflow-hidden">
+            <div className="p-5 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/20">
+              <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                <UserGroupIcon className="w-5 h-5 text-gray-400" />
+                Classes assignées
+              </h3>
+            </div>
+            <div className="p-6">
+              <div className="flex flex-wrap gap-3">
                 {teacher.classes.map(c => (
-                  <span key={c} className="td-class-tag">{c}</span>
+                  <div key={c} className="flex items-center gap-3 px-4 py-3 bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300 border border-blue-100 dark:border-blue-800/50 rounded-xl font-bold hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors cursor-default">
+                    <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+                    {c}
+                  </div>
                 ))}
               </div>
             </div>
-          )}
-        </div>
+          </Card>
+        )}
       </div>
-    </>
+    </div>
   );
-};
-
-export default TeacherDetails;
+}

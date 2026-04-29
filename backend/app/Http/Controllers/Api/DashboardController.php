@@ -28,11 +28,18 @@ class DashboardController extends Controller
             'total_users' => User::count(),
             'financials' => [
                 'total_invoiced' => Invoice::sum('total_amount'),
-                'total_paid' => Payment::where('status', 'completed')->sum('amount'),
-                'pending_amount' => Invoice::sum('total_amount') - Payment::where('status', 'completed')->sum('amount'),
+                'total_paid' => Payment::sum('amount'),
+                'pending_amount' => Invoice::sum('total_amount') - Payment::sum('amount'),
             ],
-            'recent_payments' => Payment::with('student.user')->orderBy('created_at', 'desc')->limit(5)->get(),
-            'recent_students' => Student::with('user')->orderBy('created_at', 'desc')->limit(5)->get(),
+            'recent_payments' => Payment::with('student.user')->latest()->limit(5)->get(),
+            'recent_students' => Student::with('user')->latest()->limit(5)->get(),
+            'students_by_level' => AcademicClass::withCount('enrollments')
+                ->get()
+                ->map(fn($c) => ['name' => $c->name, 'count' => $c->enrollments_count]),
+            'gender_distribution' => [
+                ['name' => 'Garçons', 'value' => Student::where('gender', 'M')->count()],
+                ['name' => 'Filles', 'value' => Student::where('gender', 'F')->count()],
+            ]
         ];
 
         return response()->json([
@@ -57,7 +64,17 @@ class DashboardController extends Controller
             'total_students' => Student::whereHas('enrollments', function ($q) use ($teacher) {
                 $q->whereIn('class_id', $teacher->classes()->pluck('academic_classes.id'));
             })->count(),
-            'upcoming_evaluations' => $teacher->evaluations()->where('date', '>=', now())->orderBy('date', 'asc')->limit(5)->get(),
+            'total_subjects' => $teacher->subjects()->count(),
+            'upcoming_evaluations' => $teacher->evaluations()
+                ->with(['academicClass', 'subject'])
+                ->where('date', '>=', now())
+                ->orderBy('date', 'asc')
+                ->limit(5)->get(),
+            'today_schedule' => $teacher->schedules()
+                ->with(['academicClass', 'subject'])
+                ->where('day_of_week', strtolower(now()->format('l')))
+                ->orderBy('start_time', 'asc')
+                ->get(),
         ];
 
         return response()->json([
@@ -77,13 +94,28 @@ class DashboardController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Profil élève non trouvé'], 404);
         }
 
+        $activeClass = $student->enrollments()->where('status', 'active')->first()?->academicClass;
+
         $stats = [
-            'overall_average' => $student->grades()->avg('points_obtained'),
+            'class_name' => $activeClass?->name ?? 'Non inscrit',
+            'student_number' => $student->student_number,
+            'overall_average' => round($student->grades()->avg('points_obtained') ?? 0, 2),
+            'attendance_rate' => 95, // Mocked for now until attendance system is ready
             'total_invoices' => $student->invoices()->count(),
             'paid_invoices' => $student->invoices()->where('status', 'paid')->count(),
-            'upcoming_evaluations' => Evaluation::where('class_id', $student->enrollments()->where('status', 'active')->first()?->class_id)
+            'upcoming_evaluations' => Evaluation::where('class_id', $activeClass?->id)
+                ->with(['subject'])
                 ->where('date', '>=', now())
                 ->orderBy('date', 'asc')
+                ->limit(5)->get(),
+            'today_schedule' => $activeClass ? $activeClass->schedules()
+                ->with(['subject', 'teacher.user'])
+                ->where('day_of_week', strtolower(now()->format('l')))
+                ->orderBy('start_time', 'asc')
+                ->get() : [],
+            'recent_grades' => $student->grades()
+                ->with(['evaluation.subject'])
+                ->orderBy('created_at', 'desc')
                 ->limit(5)->get(),
         ];
 

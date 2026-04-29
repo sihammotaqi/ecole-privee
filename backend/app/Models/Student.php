@@ -22,6 +22,13 @@ class Student extends Model
         'previous_school',
     ];
 
+    protected $casts = [
+        'birth_date'      => 'date',
+        'enrollment_date' => 'date',
+    ];
+
+    // ─── Relationships ────────────────────────────────────────────────────────
+
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -36,5 +43,59 @@ class Student extends Model
     public function enrollments()
     {
         return $this->hasMany(Enrollment::class);
+    }
+
+    public function grades()
+    {
+        return $this->hasMany(Grade::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function invoices()
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
+    public function schoolFees()
+    {
+        return $this->hasMany(SchoolFee::class);
+    }
+
+    public function busEnrollments()
+    {
+        return $this->hasMany(BusEnrollment::class);
+    }
+
+    // ─── Helpers ──────────────────────────────────────────────────────────────
+
+    /**
+     * Get the student's current active enrollment.
+     */
+    public function currentEnrollment()
+    {
+        return $this->enrollments()
+            ->where('status', 'enrolled')
+            ->orderByDesc('created_at')
+            ->first();
+    }
+
+    /**
+     * Get the student's current class.
+     */
+    public function currentClass()
+    {
+        return $this->currentEnrollment()?->academicClass;
+    }
+
+    /**
+     * Calculate the student's overall average across all grades.
+     */
+    public function getOverallAverageAttribute(): float|null
+    {
+        return $this->grades()->avg('score');
     }
 }

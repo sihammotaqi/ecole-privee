@@ -35,10 +35,10 @@ class Role extends SpatieRole
 
 
 
-    public function permissions(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
-    {
-        return $this->belongsToMany(Permission::class, 'role_permission');
-    }
+    // NOTE: Do NOT override permissions() here.
+    // Spatie's parent SpatieRole already defines it correctly using the
+    // 'role_has_permissions' pivot table from config/permission.php.
+    // Overriding it with 'role_permission' was breaking all permission checks.
 
     /**
      * Scope a query to only include system roles.

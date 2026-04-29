@@ -1,7 +1,17 @@
-﻿import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { PageHeader, Card, Table, Th, Td, Badge, Button } from '../../components/ui';
+import { 
+  MagnifyingGlassIcon, 
+  PlusIcon, 
+  TrashIcon, 
+  PencilIcon, 
+  EyeIcon,
+  UserGroupIcon,
+  CheckCircleIcon,
+  XCircleIcon
+} from '@heroicons/react/24/outline';
 
-/* ───────── MOCK DATA ───────── */
 const MOCK_TEACHERS = [
   { id: 1, firstName: 'Sophie', lastName: 'Martin', email: 'sophie.martin@school.fr', subject: 'Mathématiques', status: 'active', phone: '06 12 34 56 78', hireDate: '2018-09-01', avatar: 'SM' },
   { id: 2, firstName: 'Julien', lastName: 'Bernard', email: 'julien.bernard@school.fr', subject: 'Physique-Chimie', status: 'active', phone: '06 23 45 67 89', hireDate: '2020-09-01', avatar: 'JB' },
@@ -12,103 +22,24 @@ const MOCK_TEACHERS = [
 ];
 
 const SUBJECT_COLORS = {
-  'Mathématiques': '#4361ee',
-  'Physique-Chimie': '#7209b7',
-  'Français': '#f72585',
-  'Histoire-Géo': '#e76f51',
-  'Anglais': '#2ec4b6',
-  'EPS': '#06d6a0',
+  'Mathématiques': 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400',
+  'Physique-Chimie': 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-400',
+  'Français': 'bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-400',
+  'Histoire-Géo': 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-400',
+  'Anglais': 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-400',
+  'EPS': 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400',
 };
 
-/* ───────── STYLES ───────── */
-const styles = `
-  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+const PER_PAGE = 5;
 
-  .tl-root { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-page); min-height: 100vh; padding: 2rem; transition: background .25s; }
-  .tl-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
-  .tl-title { font-size: 1.75rem; font-weight: 700; color: var(--text-primary); margin: 0; }
-  .tl-title span { color: var(--accent); }
-  .tl-subtitle { color: var(--text-muted); font-size: 0.9rem; margin: 0.25rem 0 0; }
-  .tl-btn-add { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 0.6rem 1.4rem; font-weight: 600; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: background 0.2s, transform 0.1s; }
-  .tl-btn-add:hover { background: var(--accent-hover); transform: translateY(-1px); }
-
-  .tl-toolbar { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-  .tl-search-wrap { flex: 1; min-width: 220px; position: relative; }
-  .tl-search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-placeholder); }
-  .tl-search { width: 100%; padding: 0.6rem 1rem 0.6rem 2.5rem; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.9rem; outline: none; background: var(--bg-input); color: var(--text-primary); transition: border-color 0.2s; box-sizing: border-box; }
-  .tl-search:focus { border-color: var(--accent); }
-  .tl-filter { padding: 0.6rem 1rem; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.9rem; background: var(--bg-input); color: var(--text-primary); cursor: pointer; outline: none; }
-
-  .tl-stats { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-  .tl-stat-card { background: var(--bg-card); border-radius: 12px; padding: 1rem 1.4rem; flex: 1; min-width: 140px; display: flex; align-items: center; gap: 1rem; box-shadow: var(--shadow-sm); }
-  .tl-stat-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
-  .tl-stat-val { font-size: 1.4rem; font-weight: 700; color: var(--text-primary); }
-  .tl-stat-lbl { font-size: 0.78rem; color: var(--text-muted); }
-
-  .tl-table-card { background: var(--bg-card); border-radius: 16px; box-shadow: var(--shadow-md); overflow: hidden; }
-  .tl-table { width: 100%; border-collapse: collapse; }
-  .tl-table thead { background: var(--bg-thead); }
-  .tl-table th { padding: 0.85rem 1.2rem; text-align: left; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); white-space: nowrap; }
-  .tl-table td { padding: 0.9rem 1.2rem; font-size: 0.9rem; color: var(--text-secondary); border-top: 1px solid var(--border-light); vertical-align: middle; }
-  .tl-table tbody tr { transition: background 0.15s; }
-  .tl-table tbody tr:hover { background: var(--bg-card-hover); }
-
-  .tl-avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; color: #fff; flex-shrink: 0; }
-  .tl-teacher-info { display: flex; align-items: center; gap: 0.75rem; }
-  .tl-teacher-name { font-weight: 600; color: var(--text-primary); }
-  .tl-teacher-email { font-size: 0.8rem; color: var(--text-placeholder); }
-  .tl-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
-  .tl-badge-active   { background: var(--badge-active-bg);   color: var(--badge-active-text); }
-  .tl-badge-inactive { background: var(--badge-inactive-bg); color: var(--badge-inactive-text); }
-  .tl-subject-pill { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.78rem; font-weight: 500; color: #fff; }
-
-  .tl-actions { display: flex; gap: 0.5rem; }
-  .tl-btn-icon { width: 32px; height: 32px; border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s, transform 0.1s; }
-  .tl-btn-icon:hover { transform: scale(1.1); }
-  .tl-btn-view { background: var(--btn-view-bg); color: var(--btn-view-fg); }
-  .tl-btn-edit { background: var(--btn-edit-bg); color: var(--btn-edit-fg); }
-  .tl-btn-del  { background: var(--btn-del-bg);  color: var(--btn-del-fg); }
-
-  .tl-empty { text-align: center; padding: 3rem; color: var(--text-muted); }
-  .tl-pagination { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.2rem; border-top: 1px solid var(--border-light); flex-wrap: wrap; gap: 0.5rem; }
-  .tl-pag-info { font-size: 0.85rem; color: var(--text-muted); }
-  .tl-pag-btns { display: flex; gap: 0.3rem; }
-  .tl-pag-btn { width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text-primary); cursor: pointer; font-size: 0.85rem; transition: all 0.15s; }
-  .tl-pag-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .tl-pag-btn:hover:not(.active) { background: var(--bg-card-hover); }
-
-  .tl-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 1000; animation: fadeIn .2s; }
-  .tl-modal { background: var(--bg-card); border-radius: 16px; padding: 2rem; width: 90%; max-width: 400px; box-shadow: var(--shadow-lg); animation: slideUp .2s; }
-  .tl-modal h3 { margin: 0 0 0.5rem; font-size: 1.2rem; font-weight: 700; color: var(--text-primary); }
-  .tl-modal p { color: var(--text-muted); font-size: 0.9rem; margin: 0 0 1.5rem; }
-  .tl-modal-actions { display: flex; gap: 0.75rem; justify-content: flex-end; }
-  .tl-btn-cancel { padding: 0.55rem 1.2rem; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-primary); cursor: pointer; font-weight: 500; }
-  .tl-btn-danger { padding: 0.55rem 1.2rem; border: none; border-radius: 8px; background: #dc2626; color: #fff; cursor: pointer; font-weight: 600; }
-
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-
-  @media (max-width: 768px) {
-    .tl-root { padding: 1rem; }
-    .tl-table th:nth-child(4), .tl-table td:nth-child(4),
-    .tl-table th:nth-child(5), .tl-table td:nth-child(5) { display: none; }
-  }
-`;
-
-/* ───────── COMPONENT ───────── */
-const TeachersList = () => {
+export default function TeachersList() {
   const navigate = useNavigate();
   const [teachers, setTeachers] = useState(MOCK_TEACHERS);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState(null);
-  const PER_PAGE = 5;
-
-  // Navigate helper (works even without router)
-  const go = useCallback((path) => {
-    navigate(path);
-  }, [navigate]);
+  const [selected, setSelected] = useState(new Set());
 
   const filtered = useMemo(() => teachers.filter(t => {
     const matchSearch = `${t.firstName} ${t.lastName} ${t.email} ${t.subject}`
@@ -120,13 +51,26 @@ const TeachersList = () => {
   const totalPages = Math.ceil(filtered.length / PER_PAGE);
   const paginated = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
+  const toggleSelect = (id) =>
+    setSelected((prev) => {
+      const n = new Set(prev);
+      n.has(id) ? n.delete(id) : n.add(id);
+      return n;
+    });
+
   const handleDelete = useCallback(() => {
     setTeachers(prev => prev.filter(t => t.id !== deleteTarget.id));
     setDeleteTarget(null);
   }, [deleteTarget]);
 
+  const handleBulkDelete = useCallback(() => {
+    if (!window.confirm(`Supprimer ${selected.size} enseignant(s) sélectionné(s) ?`)) return;
+    setTeachers(prev => prev.filter(t => !selected.has(t.id)));
+    setSelected(new Set());
+  }, [selected]);
+
   const avatarColor = (name) => {
-    const colors = ['#4361ee','#7209b7','#f72585','#e76f51','#2ec4b6','#06d6a0','#fb8500'];
+    const colors = ['bg-blue-500', 'bg-purple-500', 'bg-pink-500', 'bg-orange-500', 'bg-teal-500', 'bg-green-500'];
     let hash = 0;
     for (let c of name) hash = (hash * 31 + c.charCodeAt(0)) % colors.length;
     return colors[hash];
@@ -135,149 +79,179 @@ const TeachersList = () => {
   const activeCount = teachers.filter(t => t.status === 'active').length;
 
   return (
-    <>
-      <style>{styles}</style>
-      <div className="tl-root">
-
-        {/* Header */}
-        <div className="tl-header">
-          <div>
-            <h1 className="tl-title">Gestion des <span>Enseignants</span></h1>
-            <p className="tl-subtitle">{teachers.length} enseignants enregistrés</p>
-          </div>
-          <button className="tl-btn-add" onClick={() => go('/teachers/create')}>
-            <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    <div>
+      <PageHeader 
+        title="Gestion des Enseignants" 
+        subtitle={`${teachers.length} enseignants enregistrés`}
+        action={
+          <Button onClick={() => navigate('/teachers/create')}>
+            <PlusIcon className="w-4 h-4 mr-2" />
             Ajouter un enseignant
-          </button>
-        </div>
+          </Button>
+        }
+      />
 
-        {/* Stats */}
-        <div className="tl-stats">
-          {[
-            { icon: '👩‍🏫', label: 'Total', val: teachers.length, bg: '#eff6ff', color: '#3b82f6' },
-            { icon: '✅', label: 'Actifs', val: activeCount, bg: '#d1fae5', color: '#059669' },
-            { icon: '⏸️', label: 'Inactifs', val: teachers.length - activeCount, bg: '#fee2e2', color: '#dc2626' },
-          ].map(s => (
-            <div key={s.label} className="tl-stat-card">
-              <div className="tl-stat-icon" style={{ background: s.bg, color: s.color }}>{s.icon}</div>
-              <div>
-                <div className="tl-stat-val">{s.val}</div>
-                <div className="tl-stat-lbl">{s.label}</div>
-              </div>
+      {/* Stats */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+        <Card padding="p-4" className="hover:border-gray-300 dark:hover:border-gray-600 transition-colors">
+          <div className="flex justify-between items-center">
+            <div>
+              <div className="text-sm text-gray-500 dark:text-gray-400 font-medium mb-1">Total</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-white leading-none">{teachers.length}</div>
             </div>
-          ))}
-        </div>
-
-        {/* Toolbar */}
-        <div className="tl-toolbar">
-          <div className="tl-search-wrap">
-            <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
-            </svg>
-            <input className="tl-search" placeholder="Rechercher un enseignant..." value={search}
-              onChange={e => { setSearch(e.target.value); setPage(1); }} />
-          </div>
-          <select className="tl-filter" value={statusFilter}
-            onChange={e => { setStatusFilter(e.target.value); setPage(1); }}>
-            <option value="all">Tous les statuts</option>
-            <option value="active">Actif</option>
-            <option value="inactive">Inactif</option>
-          </select>
-        </div>
-
-        {/* Table */}
-        <div className="tl-table-card">
-          <table className="tl-table">
-            <thead>
-              <tr>
-                <th>Enseignant</th>
-                <th>Matière</th>
-                <th>Téléphone</th>
-                <th>Date d'embauche</th>
-                <th>Statut</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {paginated.length === 0 ? (
-                <tr><td colSpan="6"><div className="tl-empty">
-                  <div style={{fontSize:'2.5rem',marginBottom:'.5rem'}}>🔍</div>
-                  Aucun enseignant trouvé
-                </div></td></tr>
-              ) : paginated.map(t => (
-                <tr key={t.id}>
-                  <td>
-                    <div className="tl-teacher-info">
-                      <div className="tl-avatar" style={{ background: avatarColor(t.lastName) }}>{t.avatar}</div>
-                      <div>
-                        <div className="tl-teacher-name">{t.firstName} {t.lastName}</div>
-                        <div className="tl-teacher-email">{t.email}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <span className="tl-subject-pill"
-                      style={{ background: SUBJECT_COLORS[t.subject] || '#4361ee' }}>
-                      {t.subject}
-                    </span>
-                  </td>
-                  <td>{t.phone}</td>
-                  <td>{new Date(t.hireDate).toLocaleDateString('fr-FR')}</td>
-                  <td>
-                    <span className={`tl-badge ${t.status === 'active' ? 'tl-badge-active' : 'tl-badge-inactive'}`}>
-                      {t.status === 'active' ? '● Actif' : '● Inactif'}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="tl-actions">
-                      <button className="tl-btn-icon tl-btn-view" title="Voir" onClick={() => go(`/teachers/${t.id}`)}>
-                        <svg width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                      </button>
-                      <button className="tl-btn-icon tl-btn-edit" title="Modifier" onClick={() => go(`/teachers/${t.id}/edit`)}>
-                        <svg width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                      </button>
-                      <button className="tl-btn-icon tl-btn-del" title="Supprimer" onClick={() => setDeleteTarget(t)}>
-                        <svg width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="tl-pagination">
-              <span className="tl-pag-info">
-                {(page-1)*PER_PAGE+1}–{Math.min(page*PER_PAGE, filtered.length)} sur {filtered.length}
-              </span>
-              <div className="tl-pag-btns">
-                {Array.from({ length: totalPages }, (_, i) => (
-                  <button key={i} className={`tl-pag-btn ${page === i+1 ? 'active' : ''}`}
-                    onClick={() => setPage(i+1)}>{i+1}</button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Delete Modal */}
-        {deleteTarget && (
-          <div className="tl-modal-overlay" onClick={() => setDeleteTarget(null)}>
-            <div className="tl-modal" onClick={e => e.stopPropagation()}>
-              <h3>Supprimer l'enseignant</h3>
-              <p>Êtes-vous sûr de vouloir supprimer <strong>{deleteTarget.firstName} {deleteTarget.lastName}</strong> ? Cette action est irréversible.</p>
-              <div className="tl-modal-actions">
-                <button className="tl-btn-cancel" onClick={() => setDeleteTarget(null)}>Annuler</button>
-                <button className="tl-btn-danger" onClick={handleDelete}>Supprimer</button>
-              </div>
+            <div className="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+              <UserGroupIcon className="w-6 h-6" />
             </div>
           </div>
-        )}
+        </Card>
+        <Card padding="p-4" className="hover:border-gray-300 dark:hover:border-gray-600 transition-colors">
+          <div className="flex justify-between items-center">
+            <div>
+              <div className="text-sm text-gray-500 dark:text-gray-400 font-medium mb-1">Actifs</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-white leading-none">{activeCount}</div>
+            </div>
+            <div className="w-12 h-12 rounded-xl bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400 flex items-center justify-center">
+              <CheckCircleIcon className="w-6 h-6" />
+            </div>
+          </div>
+        </Card>
+        <Card padding="p-4" className="hover:border-gray-300 dark:hover:border-gray-600 transition-colors">
+          <div className="flex justify-between items-center">
+            <div>
+              <div className="text-sm text-gray-500 dark:text-gray-400 font-medium mb-1">Inactifs</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-white leading-none">{teachers.length - activeCount}</div>
+            </div>
+            <div className="w-12 h-12 rounded-xl bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 flex items-center justify-center">
+              <XCircleIcon className="w-6 h-6" />
+            </div>
+          </div>
+        </Card>
       </div>
-    </>
-  );
-};
 
-export default TeachersList;
+      {/* Filters */}
+      <div className="flex flex-col sm:flex-row gap-3 mb-6">
+        <div className="relative flex-1">
+          <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <input
+            type="search"
+            placeholder="Rechercher un enseignant..."
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            className="w-full pl-9 pr-4 py-2.5 text-sm bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white transition-all shadow-sm"
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+          className="px-3 py-2.5 text-sm bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer dark:text-white shadow-sm appearance-none"
+        >
+          <option value="all">Tous les statuts</option>
+          <option value="active">Actif</option>
+          <option value="inactive">Inactif</option>
+        </select>
+      </div>
+
+      {/* Bulk action bar */}
+      {selected.size > 0 && (
+        <div className="flex items-center gap-3 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20 rounded-xl px-4 py-2.5 mb-4 text-sm font-medium text-blue-700 dark:text-blue-300">
+          <span>{selected.size} sélectionné{selected.size > 1 ? 's' : ''}</span>
+          <button onClick={handleBulkDelete} className="ml-auto flex items-center gap-1 text-rose-500 hover:text-rose-700 dark:text-rose-400">
+            <TrashIcon className="w-4 h-4" /> Supprimer
+          </button>
+          <button onClick={() => setSelected(new Set())} className="text-gray-500 hover:text-gray-700 dark:text-gray-400">Annuler</button>
+        </div>
+      )}
+
+      {/* Table */}
+      <Table headers={['', 'Enseignant', 'Matière', 'Téléphone', 'Date d\'embauche', 'Statut', 'Actions']}>
+        {paginated.length === 0 ? (
+          <tr>
+            <td colSpan={6} className="text-center py-16 text-gray-500 dark:text-gray-400 text-sm">
+              <MagnifyingGlassIcon className="w-12 h-12 mx-auto mb-4 text-gray-300 dark:text-gray-600" />
+              Aucun enseignant trouvé.
+            </td>
+          </tr>
+        ) : paginated.map((t) => (
+          <tr key={t.id} className={`${selected.has(t.id) ? 'bg-blue-50 dark:bg-blue-900/20' : ''}`}>
+            <td className="px-6 py-4 whitespace-nowrap w-10">
+              <input type="checkbox" checked={selected.has(t.id)} onChange={() => toggleSelect(t.id)} className="rounded text-blue-600 focus:ring-blue-500 cursor-pointer border-gray-300 dark:border-gray-600 dark:bg-gray-800" />
+            </td>
+            <Td>
+              <div className="flex items-center gap-3">
+                <div className={`w-8 h-8 rounded-lg ${avatarColor(t.lastName)} flex items-center justify-center text-white text-xs font-bold flex-shrink-0`}>
+                  {t.avatar}
+                </div>
+                <div>
+                  <p className="font-semibold text-gray-900 dark:text-white">{t.firstName} {t.lastName}</p>
+                  <p className="text-gray-500 dark:text-gray-400 text-xs">{t.email}</p>
+                </div>
+              </div>
+            </Td>
+            <Td>
+              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${SUBJECT_COLORS[t.subject] || 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200'}`}>
+                {t.subject}
+              </span>
+            </Td>
+            <Td>{t.phone}</Td>
+            <Td>{new Date(t.hireDate).toLocaleDateString('fr-FR')}</Td>
+            <Td>
+              <Badge variant={t.status === 'active' ? 'success' : 'gray'}>
+                {t.status === 'active' ? 'Actif' : 'Inactif'}
+              </Badge>
+            </Td>
+            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+              <div className="flex items-center justify-end gap-2">
+                <button onClick={() => navigate(`/teachers/${t.id}`)} className="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300" title="Voir">
+                  <EyeIcon className="w-5 h-5" />
+                </button>
+                <button onClick={() => navigate(`/teachers/${t.id}/edit`)} className="text-blue-400 hover:text-blue-500" title="Modifier">
+                  <PencilIcon className="w-5 h-5" />
+                </button>
+                <button onClick={() => setDeleteTarget(t)} className="text-rose-400 hover:text-rose-500" title="Supprimer">
+                  <TrashIcon className="w-5 h-5" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        ))}
+      </Table>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between mt-4 px-2">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Affichage de <span className="font-medium">{(page - 1) * PER_PAGE + 1}</span> à <span className="font-medium">{Math.min(page * PER_PAGE, filtered.length)}</span> sur <span className="font-medium">{filtered.length}</span>
+          </p>
+          <div className="flex gap-1">
+            <Button variant="secondary" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="px-2 py-1 h-8">‹</Button>
+            {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => i + 1).map((p) => (
+              <Button
+                key={p}
+                variant={p === page ? 'primary' : 'secondary'}
+                onClick={() => setPage(p)}
+                className="px-3 py-1 h-8"
+              >{p}</Button>
+            ))}
+            <Button variant="secondary" onClick={() => setPage((p) => Math.max(totalPages, p + 1))} disabled={page === totalPages} className="px-2 py-1 h-8">›</Button>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Modal */}
+      {deleteTarget && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <Card className="max-w-md w-full animate-in fade-in zoom-in-95 duration-200 p-6">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Supprimer l'enseignant</h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
+              Êtes-vous sûr de vouloir supprimer <strong>{deleteTarget.firstName} {deleteTarget.lastName}</strong> ? Cette action est irréversible.
+            </p>
+            <div className="flex gap-3 justify-end">
+              <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Annuler</Button>
+              <Button onClick={handleDelete} className="bg-red-600 hover:bg-red-700 text-white border-transparent">Supprimer</Button>
+            </div>
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
-﻿import React, { useState, useMemo } from 'react';
-
+import React, { useState, useMemo } from 'react';
+import { ChartBarIcon, UserGroupIcon, CalendarDaysIcon, DocumentTextIcon, CheckBadgeIcon, StarIcon } from '@heroicons/react/24/outline';
 // ─── Données de démo ──────────────────────────────────────────────────────────
 const DEMO_CLASS = {
   id: 1,
@@ -87,10 +87,10 @@ const ClassDetails = ({ classId, onEdit, onBack }) => {
   }), []);
 
   const TABS = [
-    { id: 'overview', label: 'Vue générale', icon: '📊' },
-    { id: 'students', label: `Élèves (${DEMO_STUDENTS.length})`, icon: '👥' },
-    { id: 'schedule', label: 'Emploi du temps', icon: '📅' },
-    { id: 'grades', label: 'Évaluations', icon: '📝' },
+    { id: 'overview', label: 'Vue générale', icon: <ChartBarIcon className="w-5 h-5" /> },
+    { id: 'students', label: `Élèves (${DEMO_STUDENTS.length})`, icon: <UserGroupIcon className="w-5 h-5" /> },
+    { id: 'schedule', label: 'Emploi du temps', icon: <CalendarDaysIcon className="w-5 h-5" /> },
+    { id: 'grades', label: 'Évaluations', icon: <DocumentTextIcon className="w-5 h-5" /> },
   ];
 
   return (
@@ -154,13 +154,13 @@ const ClassDetails = ({ classId, onEdit, onBack }) => {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 20 }}>
             {/* Stat cards */}
             {[
-              { label: 'Effectif', value: `${DEMO_STUDENTS.length} / ${cls.capacity}`, sub: `${Math.round((DEMO_STUDENTS.length / cls.capacity) * 100)}% de remplissage`, icon: '👥', color: cls.color },
-              { label: 'Moyenne classe', value: `${stats.avgGrade}/20`, sub: 'Toutes évaluations', icon: '📊', color: '#059669' },
-              { label: 'Taux de présence', value: `${stats.avgAttendance}%`, sub: 'Année en cours', icon: '✅', color: '#0891B2' },
-              { label: 'Élèves excellents', value: stats.excellent, sub: 'Moyenne ≥ 14/20', icon: '⭐', color: '#D97706' },
+              { label: 'Effectif', value: `${DEMO_STUDENTS.length} / ${cls.capacity}`, sub: `${Math.round((DEMO_STUDENTS.length / cls.capacity) * 100)}% de remplissage`, icon: <UserGroupIcon className="w-7 h-7" />, color: cls.color },
+              { label: 'Moyenne classe', value: `${stats.avgGrade}/20`, sub: 'Toutes évaluations', icon: <ChartBarIcon className="w-7 h-7" />, color: '#059669' },
+              { label: 'Taux de présence', value: `${stats.avgAttendance}%`, sub: 'Année en cours', icon: <CheckBadgeIcon className="w-7 h-7" />, color: '#0891B2' },
+              { label: 'Élèves excellents', value: stats.excellent, sub: 'Moyenne ≥ 14/20', icon: <StarIcon className="w-7 h-7" />, color: '#D97706' },
             ].map((s, i) => (
               <div key={i} style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: 14, padding: '20px', borderTop: `3px solid ${s.color}` }}>
-                <div style={{ fontSize: 28, marginBottom: 8 }}>{s.icon}</div>
+                <div style={{ color: s.color, marginBottom: 8 }}>{s.icon}</div>
                 <div style={{ fontSize: 28, fontWeight: 800, color: '#111827', lineHeight: 1 }}>{s.value}</div>
                 <div style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>{s.sub}</div>
                 <div style={{ fontSize: 11, fontWeight: 600, color: s.color, marginTop: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{s.label}</div>
@@ -251,7 +251,9 @@ const ClassDetails = ({ classId, onEdit, onBack }) => {
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
                   <div>
                     <h4 style={{ margin: '0 0 4px', fontSize: 15, fontWeight: 700, color: '#111827' }}>{grade.title}</h4>
-                    <p style={{ margin: 0, fontSize: 13, color: '#6B7280' }}>📅 {grade.date}</p>
+                    <p style={{ margin: 0, fontSize: 13, color: '#6B7280', display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <CalendarDaysIcon className="w-4 h-4" /> {grade.date}
+                    </p>
                   </div>
                   <div style={{ display: 'flex', gap: 20 }}>
                     <div style={{ textAlign: 'center' }}>

@@ -25,12 +25,11 @@ const Login = () => {
       // On inclut l'option "Se souvenir de moi" dans les données envoyées
       const result = await login({ ...data, rememberMe });
       
-      if (result?.success) {
-        toast.success('Connexion réussie !');
+      if (result) {
+        // La navigation est gérée ici, le toast de succès est dans AuthContext
         navigate(from, { replace: true });
       } else {
-        // Affichage d'un message d'erreur si la connexion échoue
-        toast.error(result?.message || 'Identifiants invalides. Veuillez réessayer.');
+        toast.error('Identifiants invalides. Veuillez réessayer.');
       }
     } catch (error) {
       console.error('Erreur lors de la connexion:', error);
@@ -157,7 +156,7 @@ const Login = () => {
           >
             {isLoading ? (
               <div className="flex items-center">
-                <div className="animate-spin -ml-1 mr-3 h-5 w-5 text-white">
+                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" viewBox="0 0 24 24">
                   <circle
                     className="opacity-25"
                     cx="12"
@@ -173,7 +172,7 @@ const Login = () => {
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                     fillRule="evenodd"
                   />
-                </div>
+                </svg>
                 Connexion en cours...
               </div>
             ) : (

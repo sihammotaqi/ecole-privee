@@ -1,12 +1,22 @@
-﻿import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Card, Button, Badge, Input } from '../../components/ui';
+import { 
+  TruckIcon, 
+  ClockIcon, 
+  UserGroupIcon, 
+  ExclamationTriangleIcon,
+  SignalIcon, 
+  MapIcon,
+  XMarkIcon 
+} from '@heroicons/react/24/outline';
 
 // ─── Données fictives ────────────────────────────────────────────────────────
 
 const KPI_DATA = [
-  { label: 'Bus Actifs',    value: 12, color: 'emerald', icon: '🚌', trend: '+2 aujourd\'hui', up: true  },
-  { label: 'Retards',       value: 3,  color: 'rose',    icon: '⏱',  trend: '-1 vs moyenne',   up: false },
-  { label: 'Passagers / h', value: 1450, color: 'blue',  icon: '👥', trend: '+5 % ce matin',   up: true  },
-  { label: 'Incidents',     value: 0,  color: 'amber',   icon: '⚠',  trend: 'Tout est calme',  up: true  },
+  { label: 'Bus Actifs',    value: 12, color: 'emerald', icon: <TruckIcon className="w-6 h-6" />, trend: '+2 aujourd\'hui', up: true  },
+  { label: 'Retards',       value: 3,  color: 'rose',    icon: <ClockIcon className="w-6 h-6" />,  trend: '-1 vs moyenne',   up: false },
+  { label: 'Passagers / h', value: 1450, color: 'blue',  icon: <UserGroupIcon className="w-6 h-6" />, trend: '+5 % ce matin',   up: true  },
+  { label: 'Incidents',     value: 0,  color: 'amber',   icon: <ExclamationTriangleIcon className="w-6 h-6" />,  trend: 'Tout est calme',  up: true  },
 ];
 
 const FLEET_BUSES = [
@@ -21,22 +31,22 @@ const FLEET_BUSES = [
 // ─── Styles utilitaires ──────────────────────────────────────────────────────
 
 const STATUS_CONFIG = {
-  'En route':   { bg: 'bg-emerald-50', text: 'text-emerald-700', dot: 'bg-emerald-500' },
-  'À l\'arrêt': { bg: 'bg-amber-50',   text: 'text-amber-700',   dot: 'bg-amber-400'   },
-  'Retard':     { bg: 'bg-rose-50',    text: 'text-rose-700',    dot: 'bg-rose-500'    },
+  'En route':   { variant: 'success', text: 'En route' },
+  'À l\'arrêt': { variant: 'warning', text: 'À l\'arrêt' },
+  'Retard':     { variant: 'danger',  text: 'Retard' },
 };
 
 const KPI_COLORS = {
-  emerald: { bg: 'bg-emerald-50', text: 'text-emerald-600', border: 'border-emerald-200', icon: 'bg-emerald-100' },
-  rose:    { bg: 'bg-rose-50',    text: 'text-rose-600',    border: 'border-rose-200',    icon: 'bg-rose-100'    },
-  blue:    { bg: 'bg-blue-50',    text: 'text-blue-600',    border: 'border-blue-200',    icon: 'bg-blue-100'    },
-  amber:   { bg: 'bg-amber-50',   text: 'text-amber-600',   border: 'border-amber-200',   icon: 'bg-amber-100'   },
+  emerald: { bg: 'bg-emerald-50 dark:bg-emerald-900/20', text: 'text-emerald-600 dark:text-emerald-400', border: 'border-emerald-200 dark:border-emerald-800', icon: 'bg-emerald-100 dark:bg-emerald-800' },
+  rose:    { bg: 'bg-rose-50 dark:bg-rose-900/20',    text: 'text-rose-600 dark:text-rose-400',    border: 'border-rose-200 dark:border-rose-800',    icon: 'bg-rose-100 dark:bg-rose-800'    },
+  blue:    { bg: 'bg-indigo-50 dark:bg-indigo-900/20',    text: 'text-indigo-600 dark:text-indigo-400',    border: 'border-indigo-200 dark:border-indigo-800',    icon: 'bg-indigo-100 dark:bg-indigo-800'    },
+  amber:   { bg: 'bg-amber-50 dark:bg-amber-900/20',   text: 'text-amber-600 dark:text-amber-400',   border: 'border-amber-200 dark:border-amber-800',   icon: 'bg-amber-100 dark:bg-amber-800'   },
 };
 
 const ALERT_STYLES = {
-  warning: { bar: 'bg-amber-400',   bg: 'bg-amber-50',   text: 'text-amber-800',   badge: 'bg-amber-100 text-amber-700'   },
-  info:    { bar: 'bg-blue-400',    bg: 'bg-blue-50',    text: 'text-blue-800',    badge: 'bg-blue-100 text-blue-700'     },
-  success: { bar: 'bg-emerald-400', bg: 'bg-emerald-50', text: 'text-emerald-800', badge: 'bg-emerald-100 text-emerald-700' },
+  warning: { bar: 'bg-amber-400 dark:bg-amber-500',   bg: 'bg-amber-50 dark:bg-amber-900/20',   text: 'text-amber-800 dark:text-amber-300',   badge: 'bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-400'   },
+  info:    { bar: 'bg-indigo-400 dark:bg-indigo-500',    bg: 'bg-indigo-50 dark:bg-indigo-900/20',    text: 'text-indigo-800 dark:text-indigo-300',    badge: 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-400'     },
+  success: { bar: 'bg-emerald-400 dark:bg-emerald-500', bg: 'bg-emerald-50 dark:bg-emerald-900/20', text: 'text-emerald-800 dark:text-emerald-300', badge: 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400' },
 };
 
 // ─── Sous-composants ─────────────────────────────────────────────────────────
@@ -45,17 +55,17 @@ const ALERT_STYLES = {
 const KpiCard = ({ label, value, color, icon, trend, up }) => {
   const c = KPI_COLORS[color];
   return (
-    <div className={`rounded-xl border ${c.border} ${c.bg} p-5 flex flex-col gap-3`}>
+    <div className={`rounded-xl border ${c.border} ${c.bg} p-5 flex flex-col gap-3 transition-colors`}>
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-slate-500">{label}</span>
+        <span className="text-sm font-bold text-gray-500 dark:text-gray-400">{label}</span>
         <span className={`w-8 h-8 rounded-lg flex items-center justify-center text-base ${c.icon}`}>
           {icon}
         </span>
       </div>
-      <div className={`text-3xl font-bold ${c.text}`}>
+      <div className={`text-3xl font-black ${c.text}`}>
         {typeof value === 'number' ? value.toLocaleString('fr-FR') : value}
       </div>
-      <div className={`text-xs font-medium ${up ? 'text-emerald-600' : 'text-rose-500'}`}>
+      <div className={`text-xs font-bold ${up ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`}>
         {trend}
       </div>
     </div>
@@ -78,36 +88,38 @@ const MapCard = ({ buses }) => {
   ];
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-5">
+    <Card className="h-full flex flex-col p-5">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-semibold text-slate-700">Vue d'ensemble de la flotte</h3>
-        <span className="text-xs bg-emerald-100 text-emerald-700 font-medium px-2.5 py-1 rounded-full flex items-center gap-1.5">
+        <h3 className="text-sm font-bold text-gray-700 dark:text-gray-300">Vue d'ensemble de la flotte</h3>
+        <span className="text-xs bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse inline-block" />
           En direct
         </span>
       </div>
 
       <div
-        className="relative w-full rounded-lg overflow-hidden"
-        style={{ height: 220, background: 'linear-gradient(135deg, #e8f0e8 0%, #dceadc 50%, #d4e4d4 100%)' }}
+        className="relative w-full rounded-lg overflow-hidden flex-1 min-h-[220px]"
+        style={{ background: 'linear-gradient(135deg, #e8f0e8 0%, #dceadc 50%, #d4e4d4 100%)' }}
         role="img"
         aria-label="Carte de la flotte de bus"
       >
+        <div className="absolute inset-0 dark:bg-gray-800/80 pointer-events-none z-0 mix-blend-color" />
+        
         {/* Grille de fond */}
-        <svg width="100%" height="100%" className="absolute inset-0 opacity-20" aria-hidden="true">
+        <svg width="100%" height="100%" className="absolute inset-0 opacity-20 dark:opacity-10 z-10" aria-hidden="true">
           {[20, 40, 60, 80].map(x => (
-            <line key={`v${x}`} x1={`${x}%`} y1="0" x2={`${x}%`} y2="100%" stroke="#6b7280" strokeWidth="0.5" />
+            <line key={`v${x}`} x1={`${x}%`} y1="0" x2={`${x}%`} y2="100%" stroke="currentColor" className="text-gray-900 dark:text-white" strokeWidth="0.5" />
           ))}
           {[25, 50, 75].map(y => (
-            <line key={`h${y}`} x1="0" y1={`${y}%`} x2="100%" y2={`${y}%`} stroke="#6b7280" strokeWidth="0.5" />
+            <line key={`h${y}`} x1="0" y1={`${y}%`} x2="100%" y2={`${y}%`} stroke="currentColor" className="text-gray-900 dark:text-white" strokeWidth="0.5" />
           ))}
         </svg>
 
         {/* Routes simulées */}
-        <svg width="100%" height="100%" className="absolute inset-0 opacity-40" aria-hidden="true">
-          <path d="M 10% 50% Q 30% 20% 50% 35% T 90% 25%" stroke="#94a3b8" strokeWidth="2" fill="none" />
-          <path d="M 5% 75% Q 40% 65% 65% 55% T 95% 70%" stroke="#94a3b8" strokeWidth="2" fill="none" />
-          <path d="M 15% 15% L 85% 85%" stroke="#94a3b8" strokeWidth="1.5" fill="none" />
+        <svg width="100%" height="100%" className="absolute inset-0 opacity-40 dark:opacity-20 z-10" aria-hidden="true">
+          <path d="M 10% 50% Q 30% 20% 50% 35% T 90% 25%" stroke="currentColor" className="text-indigo-900 dark:text-indigo-400" strokeWidth="2" fill="none" />
+          <path d="M 5% 75% Q 40% 65% 65% 55% T 95% 70%" stroke="currentColor" className="text-indigo-900 dark:text-indigo-400" strokeWidth="2" fill="none" />
+          <path d="M 15% 15% L 85% 85%" stroke="currentColor" className="text-indigo-900 dark:text-indigo-400" strokeWidth="1.5" fill="none" />
         </svg>
 
         {/* Icônes de bus animées */}
@@ -118,7 +130,7 @@ const MapCard = ({ buses }) => {
           return (
             <div
               key={bus.id}
-              className="absolute transition-all duration-1000"
+              className="absolute transition-all duration-1000 z-20"
               style={{
                 left: `${pos.x + offset}%`,
                 top:  `${pos.y + offset * 0.5}%`,
@@ -126,18 +138,18 @@ const MapCard = ({ buses }) => {
               }}
               title={`${bus.id} — ${bus.driver}`}
             >
-              <div className={`w-7 h-7 rounded-lg flex items-center justify-center shadow-md text-white text-xs font-bold ${isDelayed ? 'bg-rose-500' : 'bg-blue-600'}`}>
+              <div className={`w-7 h-7 rounded-lg flex items-center justify-center shadow-md text-white text-xs font-bold ${isDelayed ? 'bg-rose-500' : 'bg-indigo-600'}`}>
                 {bus.id.replace('B-', '')}
               </div>
             </div>
           );
         })}
 
-        <div className="absolute bottom-2 right-2 bg-white/80 backdrop-blur-sm rounded text-xs text-slate-500 px-2 py-1">
+        <div className="absolute bottom-2 right-2 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm rounded text-xs text-gray-500 dark:text-gray-400 px-2 py-1 font-medium z-20">
           Carte simulée — intégration Mapbox prévue
         </div>
       </div>
-    </div>
+    </Card>
   );
 };
 
@@ -147,7 +159,7 @@ const OccupancyBar = ({ passengers, capacity }) => {
   const color = pct >= 90 ? 'bg-rose-500' : pct >= 70 ? 'bg-amber-400' : 'bg-emerald-500';
   return (
     <div className="flex items-center gap-2 min-w-0">
-      <div className="flex-1 bg-slate-100 rounded-full h-1.5 min-w-0">
+      <div className="flex-1 bg-gray-100 dark:bg-gray-800 rounded-full h-1.5 min-w-0 overflow-hidden">
         <div
           className={`h-1.5 rounded-full transition-all ${color}`}
           style={{ width: `${pct}%` }}
@@ -157,22 +169,14 @@ const OccupancyBar = ({ passengers, capacity }) => {
           aria-valuemax={100}
         />
       </div>
-      <span className="text-xs text-slate-400 shrink-0 tabular-nums">{passengers}/{capacity}</span>
+      <span className="text-xs font-medium text-gray-400 shrink-0 tabular-nums">{passengers}/{capacity}</span>
     </div>
   );
 };
 
 // ─── Composant principal ─────────────────────────────────────────────────────
 
-/**
- * TransportDashboard — Tableau de bord principal du module Transport scolaire.
- *
- * Props :
- *   onNavigate(view, busId?) — navigation vers 'buses', 'routes', 'tracking'
- *   alerts                  — liste des alertes actives (état global)
- *   onDismissAlert(id)      — callback de suppression d'alerte
- */
-const TransportDashboard = ({ onNavigate, alerts = [], onDismissAlert }) => {
+export default function TransportDashboard({ onNavigate, alerts = [], onDismissAlert }) {
   const [statusFilter, setStatusFilter] = useState('Tous');
   const [search, setSearch]             = useState('');
 
@@ -192,175 +196,173 @@ const TransportDashboard = ({ onNavigate, alerts = [], onDismissAlert }) => {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="max-w-screen-xl mx-auto px-6 py-6 space-y-6">
+    <div className="space-y-6">
 
-        {/* ── Alertes actives ────────────────────────────────────────── */}
-        {alerts.length > 0 && (
-          <div className="space-y-2" role="region" aria-label="Alertes actives">
-            {alerts.map(alert => {
-              const s = ALERT_STYLES[alert.type] || ALERT_STYLES.info;
-              return (
-                <div
-                  key={alert.id}
-                  className={`flex items-start gap-3 rounded-xl p-3.5 border border-slate-100 ${s.bg}`}
-                  role="alert"
-                >
-                  <div className={`w-1 self-stretch rounded-full shrink-0 ${s.bar}`} />
-                  <div className="flex-1 min-w-0">
-                    <span className={`text-xs font-semibold px-2 py-0.5 rounded mr-2 ${s.badge}`}>
-                      {alert.bus}
-                    </span>
-                    <span className={`text-sm ${s.text}`}>{alert.msg}</span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs text-slate-400">{alert.time}</span>
-                    <button
-                      onClick={() => onDismissAlert && onDismissAlert(alert.id)}
-                      className="text-slate-400 hover:text-slate-600 text-lg leading-none"
-                      aria-label="Fermer l'alerte"
-                    >
-                      &times;
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* ── KPIs ─────────────────────────────────────────────────── */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {KPI_DATA.map((kpi, i) => <KpiCard key={i} {...kpi} />)}
-        </div>
-
-        {/* ── Carte + Actions rapides ───────────────────────────────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2">
-            <MapCard buses={FLEET_BUSES} />
-          </div>
-
-          <div className="flex flex-col gap-3">
-            <h3 className="text-sm font-semibold text-slate-600 uppercase tracking-wide">
-              Actions rapides
-            </h3>
-            {[
-              { label: 'Gérer les bus',       icon: '🚌', view: 'buses',    desc: `${FLEET_BUSES.length} véhicules` },
-              { label: 'Voir les itinéraires', icon: '🗺️', view: 'routes',   desc: '6 lignes actives' },
-              { label: 'Suivi temps réel',     icon: '📡', view: 'tracking', desc: 'Bus B-101' },
-            ].map(item => (
-              <button
-                key={item.view}
-                onClick={() => handleNavigate(item.view, 'B-101')}
-                className="flex items-center gap-3 bg-white border border-slate-200 rounded-xl px-4 py-3.5 text-left hover:border-blue-300 hover:bg-blue-50/50 transition-all group"
+      {/* ── Alertes actives ────────────────────────────────────────── */}
+      {alerts.length > 0 && (
+        <div className="space-y-2" role="region" aria-label="Alertes actives">
+          {alerts.map(alert => {
+            const s = ALERT_STYLES[alert.type] || ALERT_STYLES.info;
+            return (
+              <div
+                key={alert.id}
+                className={`flex items-start gap-3 rounded-xl p-3.5 border border-gray-100 dark:border-gray-800 ${s.bg} transition-colors`}
+                role="alert"
               >
-                <span className="text-xl">{item.icon}</span>
+                <div className={`w-1 self-stretch rounded-full shrink-0 ${s.bar}`} />
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium text-slate-700 group-hover:text-blue-700">
-                    {item.label}
-                  </div>
-                  <div className="text-xs text-slate-400">{item.desc}</div>
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded mr-2 ${s.badge}`}>
+                    {alert.bus}
+                  </span>
+                  <span className={`text-sm font-medium ${s.text}`}>{alert.msg}</span>
                 </div>
-                <span className="text-slate-300 group-hover:text-blue-400 text-lg">›</span>
-              </button>
-            ))}
-          </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-xs font-medium text-gray-400 dark:text-gray-500">{alert.time}</span>
+                  <button
+                    onClick={() => onDismissAlert && onDismissAlert(alert.id)}
+                    className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-1"
+                    aria-label="Fermer l'alerte"
+                  >
+                    <XMarkIcon className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* ── KPIs ─────────────────────────────────────────────────── */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {KPI_DATA.map((kpi, i) => <KpiCard key={i} {...kpi} />)}
+      </div>
+
+      {/* ── Carte + Actions rapides ───────────────────────────────── */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2">
+          <MapCard buses={FLEET_BUSES} />
         </div>
 
-        {/* ── Tableau de la flotte ─────────────────────────────────── */}
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-100">
-            <h3 className="text-sm font-semibold text-slate-700">État de la flotte</h3>
-            <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            Actions rapides
+          </h3>
+          {[
+            { label: 'Gérer les bus',        icon: <TruckIcon className="w-6 h-6 text-blue-500" />, view: 'buses',    desc: `${FLEET_BUSES.length} véhicules` },
+            { label: 'Voir les itinéraires', icon: <MapIcon className="w-6 h-6 text-emerald-500" />, view: 'routes',   desc: '6 lignes actives' },
+            { label: 'Suivi temps réel',     icon: <SignalIcon className="w-6 h-6 text-amber-500" />, view: 'tracking', desc: 'Bus B-101' },
+          ].map(item => (
+            <button
+              key={item.view}
+              onClick={() => handleNavigate(item.view, 'B-101')}
+              className="flex items-center gap-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-4 text-left hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/50 dark:hover:bg-indigo-900/20 transition-all group shadow-sm"
+            >
+              <span className="flex items-center justify-center p-2 rounded-lg bg-gray-50 dark:bg-gray-800">{item.icon}</span>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-bold text-gray-700 dark:text-gray-200 group-hover:text-indigo-700 dark:group-hover:text-indigo-400 transition-colors">
+                  {item.label}
+                </div>
+                <div className="text-xs font-medium text-gray-400 dark:text-gray-500 mt-0.5">{item.desc}</div>
+              </div>
+              <span className="text-gray-300 dark:text-gray-600 group-hover:text-indigo-400 dark:group-hover:text-indigo-500 text-lg transition-colors">›</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Tableau de la flotte ─────────────────────────────────── */}
+      <Card className="overflow-hidden p-0">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 border-b border-gray-100 dark:border-gray-800">
+          <h3 className="text-sm font-bold text-gray-900 dark:text-white">État de la flotte</h3>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
+            <div className="flex items-center gap-1 bg-gray-100/50 dark:bg-gray-800/50 p-1 rounded-lg">
               {['Tous', 'En route', 'À l\'arrêt', 'Retard'].map(f => (
                 <button
                   key={f}
                   onClick={() => setStatusFilter(f)}
-                  className={`text-xs px-3 py-1.5 rounded-full font-medium transition-colors ${
+                  className={`text-xs px-3 py-1.5 rounded-md font-bold transition-colors ${
                     statusFilter === f
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      ? 'bg-white dark:bg-gray-700 text-indigo-600 dark:text-indigo-400 shadow-sm'
+                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-white/50 dark:hover:bg-gray-700/50'
                   }`}
                 >
                   {f}
                 </button>
               ))}
-              <input
-                type="search"
-                placeholder="Rechercher…"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                className="text-xs px-3 py-1.5 rounded-full border border-slate-200 outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100 w-40 bg-slate-50"
-                aria-label="Rechercher un bus"
-              />
             </div>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm" aria-label="Tableau de la flotte">
-              <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/70">
-                  {['Bus ID', 'Chauffeur', 'Itinéraire', 'Statut', 'Prochain arrêt', 'Occupation', 'Retard', 'Action'].map(h => (
-                    <th key={h} className="text-left text-xs font-medium text-slate-500 px-4 py-3">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-50">
-                {filteredBuses.map(bus => {
-                  const sc = STATUS_CONFIG[bus.status] || STATUS_CONFIG['En route'];
-                  return (
-                    <tr key={bus.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="px-4 py-3 font-semibold text-slate-800 font-mono text-xs">
-                        {bus.id}
-                      </td>
-                      <td className="px-4 py-3 text-slate-600">{bus.driver}</td>
-                      <td className="px-4 py-3 text-slate-500 text-xs">{bus.route}</td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${sc.bg} ${sc.text}`}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${sc.dot}`} />
-                          {bus.status}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-slate-500 text-xs max-w-[140px] truncate">
-                        {bus.nextStop}
-                      </td>
-                      <td className="px-4 py-3 w-36">
-                        <OccupancyBar passengers={bus.passengers} capacity={bus.capacity} />
-                      </td>
-                      <td className="px-4 py-3">
-                        {bus.delay > 0
-                          ? <span className="text-xs font-semibold text-rose-600">+{bus.delay} min</span>
-                          : <span className="text-xs text-emerald-600 font-medium">—</span>
-                        }
-                      </td>
-                      <td className="px-4 py-3">
-                        <button
-                          onClick={() => handleNavigate('tracking', bus.id)}
-                          className="text-xs font-medium text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors"
-                        >
-                          Tracker
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-                {filteredBuses.length === 0 && (
-                  <tr>
-                    <td colSpan={8} className="text-center text-slate-400 py-12 text-sm">
-                      Aucun bus correspondant à votre filtre.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+            <Input
+              type="search"
+              placeholder="Rechercher…"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="w-full sm:w-48"
+            />
           </div>
         </div>
 
-      </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead>
+              <tr className="bg-gray-50/50 dark:bg-gray-800/50 border-b border-gray-100 dark:border-gray-800">
+                {['Bus ID', 'Chauffeur', 'Itinéraire', 'Statut', 'Prochain arrêt', 'Occupation', 'Retard', 'Action'].map((h, i) => (
+                  <th key={h} className={`px-4 py-3 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider ${i === 7 ? 'text-right' : ''}`}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+              {filteredBuses.map(bus => {
+                const sc = STATUS_CONFIG[bus.status] || STATUS_CONFIG['En route'];
+                return (
+                  <tr key={bus.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors group">
+                    <td className="px-4 py-4">
+                      <div className="font-bold font-mono text-gray-900 dark:text-white">
+                        {bus.id}
+                      </div>
+                    </td>
+                    <td className="px-4 py-4 font-medium text-gray-700 dark:text-gray-300">{bus.driver}</td>
+                    <td className="px-4 py-4 text-gray-500 dark:text-gray-400 font-medium text-sm">{bus.route}</td>
+                    <td className="px-4 py-4">
+                      <Badge variant={sc.variant}>{sc.text}</Badge>
+                    </td>
+                    <td className="px-4 py-4 text-gray-500 dark:text-gray-400 font-medium text-sm max-w-[140px] truncate">
+                      {bus.nextStop}
+                    </td>
+                    <td className="px-4 py-4 w-36">
+                      <OccupancyBar passengers={bus.passengers} capacity={bus.capacity} />
+                    </td>
+                    <td className="px-4 py-4">
+                      {bus.delay > 0
+                        ? <span className="text-sm font-bold text-rose-600 dark:text-rose-400">+{bus.delay} min</span>
+                        : <span className="text-sm font-medium text-gray-400">—</span>
+                      }
+                    </td>
+                    <td className="px-4 py-4 text-right">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => handleNavigate('tracking', bus.id)}
+                        icon={SignalIcon}
+                      >
+                        Tracker
+                      </Button>
+                    </td>
+                  </tr>
+                );
+              })}
+              {filteredBuses.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="text-center text-gray-500 dark:text-gray-400 py-12 text-sm font-medium">
+                    Aucun bus correspondant à votre filtre.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
     </div>
   );
-};
-
-export default TransportDashboard;
+}

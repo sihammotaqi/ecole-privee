@@ -1,4 +1,17 @@
-﻿import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
+import { PageHeader, Card, Badge, Button } from '../../components/ui';
+import { 
+  ArrowDownTrayIcon,
+  MagnifyingGlassIcon,
+  ChevronUpIcon,
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  AcademicCapIcon,
+  ChartBarIcon,
+  TrophyIcon,
+  CheckBadgeIcon
+} from '@heroicons/react/24/outline';
 
 // ─── Données de démonstration ───────────────────────────────────────────────
 const DEMO_STUDENTS = [
@@ -25,32 +38,24 @@ const PAGE_SIZE = 8;
 const MATIERES = ['Mathématiques', 'Physique', 'Informatique', 'Anglais', 'Histoire'];
 
 const AVATAR_COLORS = [
-  { bg: 'bg-blue-100',   text: 'text-blue-800'   },
-  { bg: 'bg-green-100',  text: 'text-green-800'  },
-  { bg: 'bg-yellow-100', text: 'text-yellow-800' },
-  { bg: 'bg-purple-100', text: 'text-purple-800' },
-  { bg: 'bg-pink-100',   text: 'text-pink-800'   },
-  { bg: 'bg-teal-100',   text: 'text-teal-800'   },
+  'bg-blue-100 text-blue-800',
+  'bg-green-100 text-green-800',
+  'bg-yellow-100 text-yellow-800',
+  'bg-purple-100 text-purple-800',
+  'bg-pink-100 text-pink-800',
+  'bg-teal-100 text-teal-800',
 ];
 
 // ─── Utilitaires ─────────────────────────────────────────────────────────────
 
-/**
- * Retourne la mention, les classes Tailwind et le code associés à une note.
- * @param {number} note
- */
 function getMention(note) {
-  if (note >= 16) return { label: 'Très bien',  code: 'TB', badgeCls: 'bg-green-100 text-green-800' };
-  if (note >= 14) return { label: 'Bien',        code: 'B',  badgeCls: 'bg-teal-100 text-teal-800'   };
-  if (note >= 12) return { label: 'Assez bien',  code: 'AB', badgeCls: 'bg-blue-100 text-blue-800'   };
-  if (note >= 10) return { label: 'Passable',    code: 'P',  badgeCls: 'bg-yellow-100 text-yellow-800' };
-  return              { label: 'Insuffisant', code: 'F',  badgeCls: 'bg-red-100 text-red-800'     };
+  if (note >= 16) return { label: 'Très bien',  code: 'TB', variant: 'success' };
+  if (note >= 14) return { label: 'Bien',       code: 'B',  variant: 'primary' };
+  if (note >= 12) return { label: 'Assez bien', code: 'AB', variant: 'secondary' };
+  if (note >= 10) return { label: 'Passable',   code: 'P',  variant: 'warning' };
+  return              { label: 'Insuffisant', code: 'F',  variant: 'danger' };
 }
 
-/**
- * Retourne la couleur de la barre de progression selon la note.
- * @param {number} note
- */
 function getBarColor(note) {
   if (note >= 16) return 'bg-green-500';
   if (note >= 14) return 'bg-teal-500';
@@ -59,58 +64,48 @@ function getBarColor(note) {
   return 'bg-red-500';
 }
 
-/**
- * Génère les initiales d'un nom complet.
- * @param {string} name
- */
 function getInitials(name) {
   return name.split(' ').slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 }
 
 // ─── Sous-composants ─────────────────────────────────────────────────────────
 
-/** Carte statistique (moyenne, meilleure note, etc.) */
-const StatCard = ({ label, value, suffix = '' }) => (
-  <div className="bg-gray-50 rounded-lg p-4">
-    <p className="text-xs text-gray-500 mb-1">{label}</p>
-    <p className="text-2xl font-medium text-gray-900">
-      {value}
-      <span className="text-sm font-normal text-gray-500 ml-0.5">{suffix}</span>
-    </p>
-  </div>
+const StatCard = ({ label, value, suffix = '', Icon, colorClass, bgClass }) => (
+  <Card padding="p-5" className="hover:border-gray-300 dark:hover:border-gray-600 transition-colors">
+    <div className="flex justify-between items-center">
+      <div>
+        <div className="text-sm text-gray-500 dark:text-gray-400 font-medium mb-1">{label}</div>
+        <div className="text-2xl font-bold text-gray-900 dark:text-white leading-none">
+          {value}
+          {suffix && <span className="text-sm font-medium text-gray-500 ml-1">{suffix}</span>}
+        </div>
+      </div>
+      <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${bgClass}`}>
+        <Icon className={`w-6 h-6 ${colorClass}`} />
+      </div>
+    </div>
+  </Card>
 );
 
-/** Avatar circulaire avec initiales */
 const Avatar = ({ name, index }) => {
-  const { bg, text } = AVATAR_COLORS[index % AVATAR_COLORS.length];
+  const colorClass = AVATAR_COLORS[index % AVATAR_COLORS.length];
   return (
-    <div
-      className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium shrink-0 ${bg} ${text}`}
-      aria-hidden="true"
-    >
+    <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${colorClass}`}>
       {getInitials(name)}
     </div>
   );
 };
 
-/** Badge de mention */
-const MentionBadge = ({ mention }) => (
-  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${mention.badgeCls}`}>
-    {mention.label}
-  </span>
-);
-
-/** Barre de progression de la note */
 const GradeBar = ({ note }) => {
   const pct = Math.round((note / 20) * 100);
   const barColor = getBarColor(note);
-  const textColor = note >= 12 ? 'text-gray-800' : 'text-red-600';
+  const textColor = note >= 10 ? 'text-gray-900 dark:text-white' : 'text-red-600 dark:text-red-400';
 
   return (
-    <div className="flex items-center gap-2 min-w-0">
-      <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+    <div className="flex items-center gap-3 min-w-0">
+      <div className="flex-1 h-2 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
         <div
-          className={`h-full rounded-full ${barColor} transition-all duration-300`}
+          className={`h-full rounded-full ${barColor} transition-all duration-500`}
           style={{ width: `${pct}%` }}
           role="progressbar"
           aria-valuenow={note}
@@ -118,34 +113,29 @@ const GradeBar = ({ note }) => {
           aria-valuemax={20}
         />
       </div>
-      <span className={`text-sm font-medium w-9 text-right ${textColor}`}>
+      <span className={`text-sm font-bold w-9 text-right ${textColor}`}>
         {note.toFixed(1)}
       </span>
     </div>
   );
 };
 
-/** Icône de tri dans l'en-tête de colonne */
 const SortIcon = ({ col, sortCol, sortDir }) => {
-  if (sortCol !== col) return <span className="ml-1 text-gray-300">⇅</span>;
-  return <span className="ml-1 text-gray-600">{sortDir === 1 ? '▲' : '▼'}</span>;
+  if (sortCol !== col) return <ChevronUpIcon className="w-3.5 h-3.5 ml-1 text-gray-300 dark:text-gray-600 inline opacity-0 group-hover:opacity-100 transition-opacity" />;
+  return sortDir === 1 ? (
+    <ChevronUpIcon className="w-3.5 h-3.5 ml-1 text-indigo-600 dark:text-indigo-400 inline" />
+  ) : (
+    <ChevronDownIcon className="w-3.5 h-3.5 ml-1 text-indigo-600 dark:text-indigo-400 inline" />
+  );
 };
 
 // ─── Composant principal ──────────────────────────────────────────────────────
 
-/**
- * GradesList — Interface de gestion des notes étudiants.
- *
- * Props :
- * @prop {Array}  students   - Liste des étudiants (défaut : données de démo)
- * @prop {string} title      - Titre affiché en haut (défaut : "Notes des étudiants")
- * @prop {string} subtitle   - Sous-titre (défaut : "Année académique 2024–2025")
- */
-const GradesList = ({
+export default function GradesList({
   students = DEMO_STUDENTS,
   title = 'Notes des étudiants',
   subtitle = 'Année académique 2024–2025 — Semestre 2',
-}) => {
+}) {
   // ── État ──────────────────────────────────────────────────────────────────
   const [search,      setSearch]      = useState('');
   const [filterMat,   setFilterMat]   = useState('');
@@ -222,57 +212,51 @@ const GradesList = ({
 
   // ─────────────────────────────────────────────────────────────────────────
   return (
-    <div className="p-6 max-w-6xl mx-auto">
+    <div className="space-y-6">
       {/* En-tête */}
-      <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
-        <div>
-          <h1 className="text-xl font-medium text-gray-900">{title}</h1>
-          <p className="text-sm text-gray-500 mt-0.5">{subtitle}</p>
-        </div>
-        <button
-          className="text-sm px-4 py-2 rounded-lg border border-gray-200 bg-white text-gray-700
-                     hover:bg-gray-50 transition-colors focus-visible:outline-none
-                     focus-visible:ring-2 focus-visible:ring-blue-400"
-          onClick={() => alert('Export PDF — à connecter à votre logique backend.')}
-        >
-          Exporter le rapport
-        </button>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <PageHeader title={title} subtitle={subtitle} />
+        <Button variant="secondary" onClick={() => alert('Export PDF — à connecter à votre logique backend.')}>
+          <ArrowDownTrayIcon className="w-5 h-5 mr-2" /> Exporter le rapport
+        </Button>
       </div>
 
       {/* Statistiques */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6" role="region" aria-label="Statistiques">
-        <StatCard label="Étudiants"         value={filtered.length}    />
-        <StatCard label="Moyenne générale"  value={stats.avg}   suffix="/20" />
-        <StatCard label="Meilleure note"    value={stats.best}  suffix="/20" />
-        <StatCard label="Taux de réussite"  value={stats.passRate} suffix="%" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" role="region" aria-label="Statistiques">
+        <StatCard label="Étudiants évalués" value={filtered.length} Icon={AcademicCapIcon} colorClass="text-indigo-600 dark:text-indigo-400" bgClass="bg-indigo-100 dark:bg-indigo-900/40" />
+        <StatCard label="Moyenne générale"  value={stats.avg} suffix="/20" Icon={ChartBarIcon} colorClass="text-blue-600 dark:text-blue-400" bgClass="bg-blue-100 dark:bg-blue-900/40" />
+        <StatCard label="Meilleure note"    value={stats.best} suffix="/20" Icon={TrophyIcon} colorClass="text-amber-600 dark:text-amber-400" bgClass="bg-amber-100 dark:bg-amber-900/40" />
+        <StatCard label="Taux de réussite"  value={stats.passRate} suffix="%" Icon={CheckBadgeIcon} colorClass="text-green-600 dark:text-green-400" bgClass="bg-green-100 dark:bg-green-900/40" />
       </div>
 
       {/* Filtres */}
-      <div className="flex flex-wrap gap-3 mb-4">
-        <input
-          type="search"
-          placeholder="Rechercher un étudiant…"
-          value={search}
-          onChange={(e) => { setSearch(e.target.value); handleFilter(); }}
-          className="flex-1 min-w-48 px-3 py-2 text-sm rounded-lg border border-gray-200
-                     focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white"
-          aria-label="Rechercher un étudiant"
-        />
+      <Card padding="p-4" className="flex flex-wrap gap-4 items-center">
+        <div className="flex-1 min-w-[200px] relative">
+          <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <input
+            type="search"
+            placeholder="Rechercher un étudiant…"
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); handleFilter(); }}
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 dark:bg-gray-800 dark:text-white transition-all"
+            aria-label="Rechercher un étudiant"
+          />
+        </div>
+        
         <select
           value={filterMat}
           onChange={(e) => { setFilterMat(e.target.value); handleFilter(); }}
-          className="min-w-36 px-3 py-2 text-sm rounded-lg border border-gray-200
-                     focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white"
+          className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 dark:bg-gray-800 dark:text-white"
           aria-label="Filtrer par matière"
         >
           <option value="">Toutes les matières</option>
           {MATIERES.map((m) => <option key={m} value={m}>{m}</option>)}
         </select>
+        
         <select
           value={filterMen}
           onChange={(e) => { setFilterMen(e.target.value); handleFilter(); }}
-          className="min-w-40 px-3 py-2 text-sm rounded-lg border border-gray-200
-                     focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white"
+          className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 dark:bg-gray-800 dark:text-white"
           aria-label="Filtrer par mention"
         >
           <option value="">Toutes les mentions</option>
@@ -282,21 +266,19 @@ const GradesList = ({
           <option value="P">Passable</option>
           <option value="F">Insuffisant</option>
         </select>
-      </div>
+      </Card>
 
       {/* Tableau */}
-      <div className="border border-gray-200 rounded-xl overflow-hidden">
+      <Card padding="p-0" className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm" role="table" aria-label="Liste des notes">
-            <thead>
-              <tr className="border-b border-gray-200">
+          <table className="w-full text-left text-sm whitespace-nowrap" role="table" aria-label="Liste des notes">
+            <thead className="bg-gray-50 dark:bg-gray-800/50 text-gray-500 dark:text-gray-400">
+              <tr>
                 {COLUMNS.map((col) => (
                   <th
                     key={col.key}
                     onClick={() => handleSort(col.key)}
-                    className="text-left px-4 py-3 text-xs font-medium uppercase tracking-wide
-                               text-gray-500 cursor-pointer select-none whitespace-nowrap
-                               hover:text-gray-800 transition-colors"
+                    className="px-6 py-4 font-semibold uppercase tracking-wider text-xs cursor-pointer select-none group hover:text-gray-900 dark:hover:text-white transition-colors"
                     scope="col"
                   >
                     {col.label}
@@ -305,63 +287,65 @@ const GradesList = ({
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
               {paginated.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-12 text-gray-400 text-sm">
-                    Aucun résultat trouvé.
+                  <td colSpan={6} className="text-center py-12">
+                    <MagnifyingGlassIcon className="w-8 h-8 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
+                    <p className="text-gray-500 dark:text-gray-400 text-sm font-medium">Aucun résultat trouvé.</p>
                   </td>
                 </tr>
               ) : (
                 paginated.map((student, i) => {
                   const mention  = getMention(student.note);
-                  const absClass = student.absences >= 5
-                    ? 'bg-red-50 text-red-700'
-                    : student.absences >= 3
-                    ? 'bg-yellow-50 text-yellow-700'
-                    : 'text-gray-700';
+                  const isHighAbsence = student.absences >= 5;
+                  const isMedAbsence = student.absences >= 3 && student.absences < 5;
 
                   return (
                     <tr
                       key={student.id}
-                      className="border-b border-gray-100 last:border-0 hover:bg-gray-50 transition-colors"
+                      className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
                     >
                       {/* Étudiant */}
-                      <td className="px-4 py-3">
+                      <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
                           <Avatar name={student.name} index={student.id - 1} />
-                          <div className="min-w-0">
-                            <p className="font-medium text-gray-900 truncate">{student.name}</p>
-                            <p className="text-xs text-gray-400 truncate">{student.email}</p>
+                          <div>
+                            <p className="font-bold text-gray-900 dark:text-white">{student.name}</p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400">{student.email}</p>
                           </div>
                         </div>
                       </td>
 
                       {/* Matière */}
-                      <td className="px-4 py-3 text-gray-600 whitespace-nowrap">
+                      <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-300">
                         {student.matiere}
                       </td>
 
                       {/* Note + barre */}
-                      <td className="px-4 py-3 min-w-36">
+                      <td className="px-6 py-4 min-w-[200px]">
                         <GradeBar note={student.note} />
                       </td>
 
                       {/* Mention */}
-                      <td className="px-4 py-3">
-                        <MentionBadge mention={mention} />
+                      <td className="px-6 py-4">
+                        <Badge variant={mention.variant}>{mention.label}</Badge>
                       </td>
 
                       {/* Coefficient */}
-                      <td className="px-4 py-3 text-center text-gray-700">
+                      <td className="px-6 py-4 font-bold text-gray-700 dark:text-gray-300 text-center">
                         {student.coef}
                       </td>
 
                       {/* Absences */}
-                      <td className="px-4 py-3">
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs ${absClass}`}>
-                          {student.absences}j
-                        </span>
+                      <td className="px-6 py-4 text-center">
+                        {isHighAbsence ? (
+                          <Badge variant="danger">{student.absences} j</Badge>
+                        ) : isMedAbsence ? (
+                          <Badge variant="warning">{student.absences} j</Badge>
+                        ) : (
+                          <span className="text-gray-600 dark:text-gray-400 font-medium">{student.absences} j</span>
+                        )}
                       </td>
                     </tr>
                   );
@@ -370,54 +354,48 @@ const GradesList = ({
             </tbody>
           </table>
         </div>
-      </div>
+      </Card>
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-4 flex-wrap gap-3">
-          <p className="text-xs text-gray-500">
-            {Math.min((page - 1) * PAGE_SIZE + 1, filtered.length)}–
-            {Math.min(page * PAGE_SIZE, filtered.length)} sur {filtered.length} étudiant
-            {filtered.length > 1 ? 's' : ''}
+        <div className="flex items-center justify-between mt-4 flex-wrap gap-4">
+          <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+            Affichage de <span className="text-gray-900 dark:text-white">{Math.min((page - 1) * PAGE_SIZE + 1, filtered.length)}</span> à <span className="text-gray-900 dark:text-white">{Math.min(page * PAGE_SIZE, filtered.length)}</span> sur <span className="text-gray-900 dark:text-white">{filtered.length}</span>
           </p>
-          <nav className="flex gap-1.5" aria-label="Pagination">
-            <button
+          <div className="flex gap-1" aria-label="Pagination">
+            <Button
+              variant="secondary"
+              className="px-2"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="px-3 py-1.5 text-xs rounded-lg border border-gray-200 bg-white
-                         hover:bg-gray-50 disabled:opacity-40 disabled:cursor-default transition-colors"
-              aria-label="Page précédente"
             >
-              ‹
-            </button>
+              <ChevronLeftIcon className="w-5 h-5" />
+            </Button>
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
               <button
                 key={p}
                 onClick={() => setPage(p)}
                 aria-current={p === page ? 'page' : undefined}
-                className={`px-3 py-1.5 text-xs rounded-lg border transition-colors
-                  ${p === page
-                    ? 'border-blue-400 bg-blue-50 text-blue-700 font-medium'
-                    : 'border-gray-200 bg-white hover:bg-gray-50 text-gray-700'
-                  }`}
+                className={`w-9 h-9 flex items-center justify-center rounded-lg text-sm font-medium transition-colors ${
+                  p === page
+                    ? 'bg-indigo-600 text-white'
+                    : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+                }`}
               >
                 {p}
               </button>
             ))}
-            <button
+            <Button
+              variant="secondary"
+              className="px-2"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="px-3 py-1.5 text-xs rounded-lg border border-gray-200 bg-white
-                         hover:bg-gray-50 disabled:opacity-40 disabled:cursor-default transition-colors"
-              aria-label="Page suivante"
             >
-              ›
-            </button>
-          </nav>
+              <ChevronRightIcon className="w-5 h-5" />
+            </Button>
+          </div>
         </div>
       )}
     </div>
   );
-};
-
-export default GradesList;
+}

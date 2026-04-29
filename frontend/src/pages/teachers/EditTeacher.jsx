@@ -1,8 +1,17 @@
-﻿import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useSubjects } from '../../contexts/SubjectsContext'; // ✅ matières dynamiques depuis le Context
+import { useSubjects } from '../../contexts/SubjectsContext';
+import { PageHeader, Card, Input, Select, Button } from '../../components/ui';
+import { 
+  ArrowLeftIcon, 
+  ArrowPathIcon,
+  CheckIcon,
+  UserIcon,
+  PhoneIcon,
+  AcademicCapIcon,
+  CameraIcon
+} from '@heroicons/react/24/outline';
 
-/* ───────── MOCK DATA ───────── */
 const MOCK_TEACHERS = {
   1: {
     id: 1, firstName: 'Sophie', lastName: 'Martin', email: 'sophie.martin@school.fr',
@@ -11,105 +20,17 @@ const MOCK_TEACHERS = {
     bio: 'Enseignante passionnée avec 10 ans d\'expérience.',
   },
 };
-// ✅ Plus de liste SUBJECTS codée en dur — récupérée depuis SubjectsContext
-
-/* ───────── STYLES ───────── */
-const styles = `
-  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-
-  .et-root { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-page); min-height: 100vh; padding: 2rem; transition: background .25s; }
-  .et-back { display: inline-flex; align-items: center; gap: .5rem; color: var(--accent); font-weight: 600; font-size: .9rem; cursor: pointer; margin-bottom: 1.5rem; border: none; background: none; padding: 0; }
-  .et-back:hover { text-decoration: underline; }
-
-  .et-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
-  .et-title { font-size: 1.75rem; font-weight: 800; color: var(--text-primary); margin: 0 0 .25rem; }
-  .et-title span { color: var(--accent); }
-  .et-subtitle { color: var(--text-muted); font-size: .9rem; margin: 0; }
-  .et-status-toggle { display: flex; align-items: center; gap: .75rem; background: var(--bg-card); border-radius: 12px; padding: .75rem 1.2rem; box-shadow: var(--shadow-md); }
-  .et-toggle { width: 46px; height: 24px; background: var(--border); border-radius: 12px; position: relative; cursor: pointer; transition: background .2s; border: none; }
-  .et-toggle.on { background: #06d6a0; }
-  .et-toggle::after { content:''; position:absolute; left:3px; top:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .2s; box-shadow:0 1px 3px rgba(0,0,0,.2); }
-  .et-toggle.on::after { left:25px; }
-  .et-toggle-label { font-size: .85rem; font-weight: 600; color: var(--text-secondary); }
-
-  .et-layout { display: grid; grid-template-columns: 280px 1fr; gap: 1.5rem; }
-
-  /* Sidebar */
-  .et-sidebar { display: flex; flex-direction: column; gap: 1rem; }
-  .et-card { background: var(--bg-card); border-radius: 16px; box-shadow: var(--shadow-md); overflow: hidden; }
-  .et-profile-card { text-align: center; padding: 2rem 1.5rem; }
-  .et-avatar-wrap { position: relative; display: inline-block; margin-bottom: 1rem; }
-  .et-avatar { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #4361ee, #7209b7); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 800; color: #fff; margin: 0 auto; border: 4px solid var(--border); }
-  .et-avatar-edit-btn { position: absolute; bottom: 0; right: 0; width: 26px; height: 26px; background: var(--accent); border: 2px solid var(--bg-card); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; }
-  .et-profile-name { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin: 0 0 .25rem; }
-  .et-profile-sub { font-size: .82rem; color: var(--text-muted); margin: 0; }
-
-  .et-nav { padding: .5rem; }
-  .et-nav-item { display: flex; align-items: center; gap: .75rem; padding: .65rem .9rem; border-radius: 10px; cursor: pointer; font-size: .88rem; font-weight: 500; color: var(--text-muted); transition: all .15s; border: none; background: none; width: 100%; text-align: left; }
-  .et-nav-item:hover { background: var(--bg-card-hover); color: var(--accent); }
-  .et-nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
-  .et-nav-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; margin-left: auto; }
-
-  /* Form */
-  .et-form-card { background: var(--bg-card); border-radius: 16px; box-shadow: var(--shadow-md); }
-  .et-form-header { padding: 1.5rem 2rem; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; gap: .75rem; }
-  .et-form-htitle { font-size: 1rem; font-weight: 700; color: var(--text-primary); margin: 0; }
-  .et-form-body { padding: 2rem; }
-  .et-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
-  .et-field { display: flex; flex-direction: column; gap: .4rem; }
-  .et-field.full { grid-column: 1 / -1; }
-  .et-label { font-size: .82rem; font-weight: 600; color: var(--text-secondary); }
-  .et-label .req { color: #ef4444; margin-left: .15rem; }
-  .et-input { padding: .65rem 1rem; border: 1.5px solid var(--border); border-radius: 10px; font-size: .9rem; outline: none; background: var(--bg-input); color: var(--text-primary); transition: border-color .2s, box-shadow .2s; font-family: inherit; }
-  .et-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(67,97,238,.12); }
-  .et-input.error { border-color: #ef4444; }
-  .et-error { font-size: .75rem; color: #ef4444; }
-  .et-textarea { resize: vertical; min-height: 90px; }
-  .et-radio-group { display: flex; gap: .75rem; flex-wrap: wrap; }
-  .et-radio-label { display: flex; align-items: center; gap: .45rem; cursor: pointer; font-size: .88rem; color: var(--text-secondary); }
-  .et-radio-label input { accent-color: var(--accent); width: 16px; height: 16px; }
-
-  .et-form-footer { padding: 1.2rem 2rem; border-top: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; background: var(--bg-thead); }
-  .et-changed-badge { font-size: .78rem; color: #f59e0b; background: #3d2c00; padding: .3rem .75rem; border-radius: 8px; font-weight: 600; }
-  .et-btn-row { display: flex; gap: .75rem; }
-  .et-btn { padding: .65rem 1.4rem; border-radius: 10px; border: none; cursor: pointer; font-weight: 600; font-size: .9rem; display: flex; align-items: center; gap: .5rem; transition: transform .1s; font-family: inherit; }
-  .et-btn:hover { transform: translateY(-1px); }
-  .et-btn-primary { background: var(--accent); color: #fff; }
-  .et-btn-secondary { background: var(--bg-card-hover); color: var(--text-secondary); }
-  .et-btn-danger { background: var(--btn-del-bg); color: var(--btn-del-fg); }
-
-  .et-toast { position: fixed; top: 1.5rem; right: 1.5rem; background: var(--text-primary); color: var(--bg-page); padding: 1rem 1.5rem; border-radius: 12px; font-size: .9rem; font-weight: 500; display: flex; align-items: center; gap: .75rem; box-shadow: var(--shadow-lg); animation: slideInRight .3s; z-index: 9999; }
-  .et-toast-icon { font-size: 1.2rem; }
-  @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-
-  @media (max-width: 900px) {
-    .et-layout { grid-template-columns: 1fr; }
-    .et-sidebar { display: grid; grid-template-columns: 1fr 1fr; }
-  }
-  @media (max-width: 600px) {
-    .et-root { padding: 1rem; }
-    .et-sidebar { grid-template-columns: 1fr; }
-    .et-grid-2 { grid-template-columns: 1fr; }
-    .et-field.full { grid-column: 1; }
-    .et-form-body { padding: 1.2rem; }
-    .et-form-header { padding: 1.2rem; }
-    .et-form-footer { flex-direction: column; }
-    .et-btn-row { width: 100%; }
-    .et-btn { flex: 1; justify-content: center; }
-  }
-`;
 
 const SECTIONS = [
-  { key: 'identity', label: 'Identité', icon: '👤' },
-  { key: 'contact', label: 'Contact', icon: '📞' },
-  { key: 'professional', label: 'Professionnel', icon: '🏫' },
+  { key: 'identity', label: 'Identité', Icon: UserIcon },
+  { key: 'contact', label: 'Contact', Icon: PhoneIcon },
+  { key: 'professional', label: 'Professionnel', Icon: AcademicCapIcon },
 ];
 
-/* ───────── COMPONENT ───────── */
-const EditTeacher = () => {
+export default function EditTeacher() {
   const params = useParams();
   const navigate = useNavigate();
-  const { subjectNames } = useSubjects(); // ✅ matières dynamiques depuis le Context
+  const { subjectNames } = useSubjects();
   const [activeSection, setActiveSection] = useState('identity');
   const [toast, setToast] = useState(null);
 
@@ -126,7 +47,7 @@ const EditTeacher = () => {
     setErrors(e => ({ ...e, [field]: '' }));
   }, []);
 
-  const showToast = (msg, icon = '✅') => {
+  const showToast = (msg, icon = <CheckIcon className="w-5 h-5 text-green-500" />) => {
     setToast({ msg, icon });
     setTimeout(() => setToast(null), 3000);
   };
@@ -143,7 +64,7 @@ const EditTeacher = () => {
   };
 
   const handleSave = () => {
-    if (!validate()) { showToast('Veuillez corriger les erreurs', '⚠️'); return; }
+    if (!validate()) { showToast('Veuillez corriger les erreurs', <span className="text-xl">⚠️</span>); return; }
     console.log('Updated teacher:', form);
     showToast(`${form.firstName} ${form.lastName} mis à jour avec succès`);
     setTimeout(() => go('/teachers'), 1500);
@@ -153,101 +74,129 @@ const EditTeacher = () => {
 
   const initials = `${form.firstName.charAt(0)}${form.lastName.charAt(0)}`.toUpperCase();
 
+  const ActiveSectionIcon = SECTIONS.find(s => s.key === activeSection)?.Icon;
+
   return (
-    <>
-      <style>{styles}</style>
-      <div className="et-root">
+    <div className="max-w-5xl mx-auto">
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed top-6 right-6 bg-white dark:bg-gray-800 text-gray-900 dark:text-white px-6 py-4 rounded-xl shadow-xl flex items-center gap-3 z-50 animate-in fade-in slide-in-from-right-8 duration-300 border border-gray-200 dark:border-gray-700">
+          {toast.icon}
+          <span className="font-medium">{toast.msg}</span>
+        </div>
+      )}
 
-        {toast && (
-          <div className="et-toast">
-            <span className="et-toast-icon">{toast.icon}</span>
-            {toast.msg}
-          </div>
-        )}
-
-        <button className="et-back" onClick={() => go(`/teachers/${original.id}`)}>
-          <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
-          Retour aux détails
-        </button>
-
-        <div className="et-header">
-          <div>
-            <h1 className="et-title">Modifier l'<span>Enseignant</span></h1>
-            <p className="et-subtitle">Modifiez les informations de {original.firstName} {original.lastName}</p>
-          </div>
-          <div className="et-status-toggle">
-            <span className="et-toggle-label">Statut :</span>
-            <button
-              className={`et-toggle ${form.status === 'active' ? 'on' : ''}`}
-              onClick={() => update('status', form.status === 'active' ? 'inactive' : 'active')}
-              aria-label="Basculer le statut"
-            />
-            <span style={{ fontSize: '.85rem', fontWeight: 600, color: form.status === 'active' ? '#059669' : '#dc2626' }}>
-              {form.status === 'active' ? 'Actif' : 'Inactif'}
-            </span>
-          </div>
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => go(`/teachers/${original.id}`)}
+            className="p-2 -ml-2 rounded-xl text-gray-500 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-800 transition-colors"
+          >
+            <ArrowLeftIcon className="w-5 h-5" />
+          </button>
+          <PageHeader 
+            title="Modifier l'Enseignant" 
+            subtitle={`Modifiez les informations de ${original.firstName} ${original.lastName}`} 
+          />
         </div>
 
-        <div className="et-layout">
-          {/* Sidebar */}
-          <div className="et-sidebar">
-            <div className="et-card et-profile-card">
-              <div className="et-avatar-wrap">
-                <div className="et-avatar">{initials}</div>
-                <div className="et-avatar-edit-btn">
-                  <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                </div>
-              </div>
-              <p className="et-profile-name">{form.firstName} {form.lastName}</p>
-              <p className="et-profile-sub">{form.subject || 'Matière non définie'}</p>
-            </div>
+        {/* Status Toggle */}
+        <div className="flex items-center gap-3 bg-white dark:bg-gray-800 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Statut :</span>
+          <button
+            onClick={() => update('status', form.status === 'active' ? 'inactive' : 'active')}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 ${
+              form.status === 'active' ? 'bg-green-500' : 'bg-gray-200 dark:bg-gray-700'
+            }`}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                form.status === 'active' ? 'translate-x-6' : 'translate-x-1'
+              }`}
+            />
+          </button>
+          <span className={`text-sm font-bold ${form.status === 'active' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+            {form.status === 'active' ? 'Actif' : 'Inactif'}
+          </span>
+        </div>
+      </div>
 
-            <div className="et-card">
-              <div className="et-nav">
-                {SECTIONS.map(s => (
-                  <button key={s.key} className={`et-nav-item ${activeSection === s.key ? 'active' : ''}`}
-                    onClick={() => setActiveSection(s.key)}>
-                    <span>{s.icon}</span>
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        {/* Sidebar */}
+        <div className="lg:col-span-1 flex flex-col gap-6">
+          <Card padding="p-6" className="text-center">
+            <div className="relative inline-block mb-4 group cursor-pointer">
+              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-white text-3xl font-bold shadow-inner mx-auto border-4 border-white dark:border-gray-800">
+                {initials}
+              </div>
+              <div className="absolute bottom-0 right-0 w-8 h-8 bg-blue-600 rounded-full border-2 border-white dark:border-gray-800 flex items-center justify-center text-white shadow-sm group-hover:bg-blue-700 transition-colors">
+                <CameraIcon className="w-4 h-4" />
+              </div>
+            </div>
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-1">{form.firstName} {form.lastName}</h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{form.subject || 'Matière non définie'}</p>
+          </Card>
+
+          <Card padding="p-2">
+            <nav className="flex flex-col gap-1">
+              {SECTIONS.map((s) => {
+                const Icon = s.Icon;
+                return (
+                  <button
+                    key={s.key}
+                    onClick={() => setActiveSection(s.key)}
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
+                      activeSection === s.key
+                        ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
+                        : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-white'
+                    }`}
+                  >
+                    <Icon className="w-5 h-5" />
                     {s.label}
-                    {errors[s.key] && <span className="et-nav-dot" />}
+                    {errors[s.key] && <span className="w-2 h-2 rounded-full bg-red-500 ml-auto" />}
                   </button>
-                ))}
+                );
+              })}
+            </nav>
+          </Card>
+        </div>
+
+        {/* Main Form Area */}
+        <div className="lg:col-span-3">
+          <Card padding="p-0" className="overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm h-full flex flex-col">
+            <div className="px-6 py-5 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between bg-gray-50/50 dark:bg-gray-800/20">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-lg">
+                  {ActiveSectionIcon && <ActiveSectionIcon className="w-5 h-5" />}
+                </div>
+                <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+                  {SECTIONS.find(s => s.key === activeSection)?.label}
+                </h2>
               </div>
-            </div>
-          </div>
-
-          {/* Form Card */}
-          <div className="et-form-card">
-            <div className="et-form-header">
-              <span style={{ fontSize: '1.4rem' }}>{SECTIONS.find(s => s.key === activeSection)?.icon}</span>
-              <h2 className="et-form-htitle">{SECTIONS.find(s => s.key === activeSection)?.label}</h2>
-              {hasChanged && <span className="et-changed-badge" style={{ marginLeft: 'auto' }}>● Modifications non sauvegardées</span>}
+              {hasChanged && (
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 border border-amber-200 dark:border-amber-800/50">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5 animate-pulse"></span>
+                  Modifications non sauvegardées
+                </span>
+              )}
             </div>
 
-            <div className="et-form-body">
+            <div className="p-6 sm:p-8 flex-1">
               {/* IDENTITY */}
               {activeSection === 'identity' && (
-                <div className="et-grid-2">
-                  <div className="et-field">
-                    <label className="et-label">Prénom <span className="req">*</span></label>
-                    <input className={`et-input ${errors.firstName ? 'error' : ''}`}
-                      value={form.firstName} onChange={e => update('firstName', e.target.value)} />
-                    {errors.firstName && <span className="et-error">⚠ {errors.firstName}</span>}
-                  </div>
-                  <div className="et-field">
-                    <label className="et-label">Nom <span className="req">*</span></label>
-                    <input className={`et-input ${errors.lastName ? 'error' : ''}`}
-                      value={form.lastName} onChange={e => update('lastName', e.target.value)} />
-                    {errors.lastName && <span className="et-error">⚠ {errors.lastName}</span>}
-                  </div>
-                  <div className="et-field full">
-                    <label className="et-label">Genre</label>
-                    <div className="et-radio-group">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <Input label="Prénom" value={form.firstName} onChange={e => update('firstName', e.target.value)} error={errors.firstName} required />
+                  <Input label="Nom" value={form.lastName} onChange={e => update('lastName', e.target.value)} error={errors.lastName} required />
+                  
+                  <div className="sm:col-span-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      Genre
+                    </label>
+                    <div className="flex gap-4">
                       {['Homme', 'Femme', 'Autre'].map(g => (
-                        <label key={g} className="et-radio-label">
-                          <input type="radio" name="et-gender" value={g}
-                            checked={form.gender === g} onChange={() => update('gender', g)} />
-                          {g}
+                        <label key={g} className="flex items-center gap-2 cursor-pointer group">
+                          <input type="radio" name="gender" value={g} checked={form.gender === g} onChange={() => update('gender', g)} className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
+                          <span className="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">{g}</span>
                         </label>
                       ))}
                     </div>
@@ -257,78 +206,64 @@ const EditTeacher = () => {
 
               {/* CONTACT */}
               {activeSection === 'contact' && (
-                <div className="et-grid-2">
-                  <div className="et-field">
-                    <label className="et-label">Email <span className="req">*</span></label>
-                    <input type="email" className={`et-input ${errors.email ? 'error' : ''}`}
-                      value={form.email} onChange={e => update('email', e.target.value)} />
-                    {errors.email && <span className="et-error">⚠ {errors.email}</span>}
-                  </div>
-                  <div className="et-field">
-                    <label className="et-label">Téléphone <span className="req">*</span></label>
-                    <input className={`et-input ${errors.phone ? 'error' : ''}`}
-                      value={form.phone} onChange={e => update('phone', e.target.value)} />
-                    {errors.phone && <span className="et-error">⚠ {errors.phone}</span>}
-                  </div>
-                  <div className="et-field full">
-                    <label className="et-label">Adresse</label>
-                    <input className="et-input" value={form.address || ''}
-                      onChange={e => update('address', e.target.value)} />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <Input label="Email" type="email" value={form.email} onChange={e => update('email', e.target.value)} error={errors.email} required />
+                  <Input label="Téléphone" type="tel" value={form.phone} onChange={e => update('phone', e.target.value)} error={errors.phone} required />
+                  <div className="sm:col-span-2">
+                    <Input label="Adresse" value={form.address || ''} onChange={e => update('address', e.target.value)} />
                   </div>
                 </div>
               )}
 
               {/* PROFESSIONAL */}
               {activeSection === 'professional' && (
-                <div className="et-grid-2">
-                  <div className="et-field">
-                    <label className="et-label">Matière <span className="req">*</span></label>
-                    <select className={`et-input ${errors.subject ? 'error' : ''}`}
-                      value={form.subject} onChange={e => update('subject', e.target.value)}>
-                      <option value="">Sélectionner</option>
-                      {subjectNames.length === 0 ? (
-                        <option disabled>Aucune matière disponible — ajoutez-en dans "Matières"</option>
-                      ) : (
-                        subjectNames.map(s => <option key={s} value={s}>{s}</option>)
-                      )}
-                    </select>
-                    {errors.subject && <span className="et-error">⚠ {errors.subject}</span>}
-                  </div>
-                  <div className="et-field">
-                    <label className="et-label">Date d'embauche</label>
-                    <input type="date" className="et-input" value={form.hireDate}
-                      onChange={e => update('hireDate', e.target.value)} />
-                  </div>
-                  <div className="et-field full">
-                    <label className="et-label">Biographie</label>
-                    <textarea className="et-input et-textarea" value={form.bio || ''}
-                      onChange={e => update('bio', e.target.value)}
-                      placeholder="Expérience et qualifications..." />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <Select label="Matière" value={form.subject} onChange={e => update('subject', e.target.value)} error={errors.subject} required>
+                    <option value="">Sélectionner</option>
+                    {subjectNames.length === 0 ? (
+                      <option disabled>Aucune matière disponible — ajoutez-en dans "Matières"</option>
+                    ) : (
+                      subjectNames.map(s => <option key={s} value={s}>{s}</option>)
+                    )}
+                  </Select>
+                  <Input label="Date d'embauche" type="date" value={form.hireDate} onChange={e => update('hireDate', e.target.value)} />
+                  
+                  <div className="sm:col-span-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Biographie</label>
+                    <textarea 
+                      className="block w-full rounded-xl border-0 py-2.5 px-3 text-gray-900 dark:text-white shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-700 focus:ring-2 focus:ring-inset focus:ring-blue-600 dark:focus:ring-blue-500 sm:text-sm sm:leading-6 transition-all bg-white dark:bg-gray-900 min-h-[120px] resize-y"
+                      value={form.bio || ''} 
+                      onChange={e => update('bio', e.target.value)} 
+                      placeholder="Expérience et qualifications..." 
+                    />
                   </div>
                 </div>
               )}
             </div>
 
-            <div className="et-form-footer">
-              <button className="et-btn et-btn-danger" onClick={handleReset} disabled={!hasChanged}
-                style={{ opacity: hasChanged ? 1 : .4 }}>
-                ↺ Réinitialiser
-              </button>
-              <div className="et-btn-row">
-                <button className="et-btn et-btn-secondary" onClick={() => go(`/teachers/${original.id}`)}>
+            <div className="p-5 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-800 flex justify-between items-center flex-col-reverse sm:flex-row gap-4">
+              <Button 
+                variant="danger" 
+                onClick={handleReset} 
+                disabled={!hasChanged}
+                className={!hasChanged ? 'opacity-40 cursor-not-allowed' : ''}
+              >
+                <ArrowPathIcon className="w-4 h-4 mr-2" />
+                Réinitialiser
+              </Button>
+              <div className="flex gap-3 w-full sm:w-auto">
+                <Button variant="secondary" onClick={() => go(`/teachers/${original.id}`)} className="flex-1 sm:flex-none justify-center">
                   Annuler
-                </button>
-                <button className="et-btn et-btn-primary" onClick={handleSave}>
-                  <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                </Button>
+                <Button variant="primary" onClick={handleSave} className="flex-1 sm:flex-none justify-center">
+                  <CheckIcon className="w-4 h-4 mr-2" />
                   Sauvegarder
-                </button>
+                </Button>
               </div>
             </div>
-          </div>
+          </Card>
         </div>
       </div>
-    </>
+    </div>
   );
-};
-
-export default EditTeacher;
+}

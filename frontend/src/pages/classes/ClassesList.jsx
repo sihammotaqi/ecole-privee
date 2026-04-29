@@ -1,4 +1,19 @@
-﻿import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
+import { PageHeader, Card, Button, Badge } from '../../components/ui';
+import { 
+  PlusIcon,
+  MagnifyingGlassIcon,
+  AcademicCapIcon,
+  UserGroupIcon,
+  UserIcon,
+  BookOpenIcon,
+  PencilIcon,
+  EyeIcon,
+  ClockIcon,
+  ViewColumnsIcon,
+  ListBulletIcon,
+  MapPinIcon
+} from '@heroicons/react/24/outline';
 
 // ─── Données de démo ──────────────────────────────────────────────────────────
 const DEMO_CLASSES = [
@@ -10,41 +25,44 @@ const DEMO_CLASSES = [
   { id: 6, name: '3ème A', level: '3ème', teacher: 'Mme Leroy', students: 24, room: 'D401', schedule: 'Mer/Ven', status: 'active', subject: 'Physique', color: '#DB2777' },
 ];
 
-// ─── Sous-composants ──────────────────────────────────────────────────────────
-const StatusBadge = ({ status }) => {
-  const styles = {
-    active: { bg: '#ECFDF5', color: '#065F46', label: 'Active' },
-    inactive: { bg: '#FEF3C7', color: '#92400E', label: 'Inactive' },
-  };
-  const s = styles[status] || styles.inactive;
-  return (
-    <span style={{ background: s.bg, color: s.color, fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 99, letterSpacing: '0.02em', textTransform: 'uppercase' }}>
-      {s.label}
-    </span>
-  );
+const getStatusBadge = (status) => {
+  switch (status) {
+    case 'active':
+      return <Badge variant="success">Active</Badge>;
+    case 'inactive':
+      return <Badge variant="warning">Inactive</Badge>;
+    default:
+      return <Badge variant="gray">{status}</Badge>;
+  }
 };
 
 const Avatar = ({ name, color }) => {
   const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
   return (
-    <div style={{ width: 32, height: 32, borderRadius: '50%', background: color + '20', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color, flexShrink: 0, border: `1.5px solid ${color}40` }}>
+    <div 
+      className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0"
+      style={{ backgroundColor: `${color}20`, color: color, border: `1.5px solid ${color}40` }}
+    >
       {initials}
     </div>
   );
 };
 
-const StatCard = ({ label, value, icon, accent }) => (
-  <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: 12, padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
-    <div style={{ width: 40, height: 40, borderRadius: 10, background: accent + '15', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>{icon}</div>
-    <div>
-      <div style={{ fontSize: 22, fontWeight: 700, color: '#111827', lineHeight: 1 }}>{value}</div>
-      <div style={{ fontSize: 12, color: '#6B7280', marginTop: 2 }}>{label}</div>
+const StatCard = ({ label, value, Icon, colorClass, bgClass }) => (
+  <Card padding="p-5" className="hover:border-gray-300 dark:hover:border-gray-600 transition-colors">
+    <div className="flex justify-between items-center">
+      <div>
+        <div className="text-sm text-gray-500 dark:text-gray-400 font-medium mb-1">{label}</div>
+        <div className="text-2xl font-bold text-gray-900 dark:text-white leading-none">{value}</div>
+      </div>
+      <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${bgClass}`}>
+        <Icon className={`w-6 h-6 ${colorClass}`} />
+      </div>
     </div>
-  </div>
+  </Card>
 );
 
-// ─── Composant Principal ───────────────────────────────────────────────────────
-const ClassesList = ({ onCreateClass, onViewClass, onEditClass }) => {
+export default function ClassesList({ onCreateClass, onViewClass, onEditClass }) {
   const [search, setSearch] = useState('');
   const [levelFilter, setLevelFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -81,215 +99,251 @@ const ClassesList = ({ onCreateClass, onViewClass, onEditClass }) => {
   const handleEdit = useCallback((id) => onEditClass?.(id), [onEditClass]);
 
   return (
-    <div style={{ fontFamily: "'Inter', -apple-system, sans-serif", background: '#F9FAFB', minHeight: '100vh', padding: '32px 24px' }}>
+    <div className="space-y-6">
       {/* ── Header ── */}
-      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 16 }}>
-          <div>
-            <h1 style={{ fontSize: 28, fontWeight: 800, color: '#111827', margin: 0, letterSpacing: '-0.5px' }}>Gestion des Classes</h1>
-            <p style={{ color: '#6B7280', margin: '4px 0 0', fontSize: 14 }}>Gérez et suivez toutes vos classes académiques</p>
-          </div>
-          <button
-            onClick={onCreateClass}
-            style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#4F46E5', color: '#fff', border: 'none', borderRadius: 10, padding: '10px 20px', fontSize: 14, fontWeight: 600, cursor: 'pointer', boxShadow: '0 2px 8px rgba(79,70,229,0.35)', transition: 'all 0.2s' }}
-            onMouseEnter={e => e.currentTarget.style.background = '#4338CA'}
-            onMouseLeave={e => e.currentTarget.style.background = '#4F46E5'}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Nouvelle Classe
-          </button>
-        </div>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <PageHeader 
+          title="Gestion des Classes" 
+          subtitle="Gérez et suivez toutes vos classes académiques"
+        />
+        <Button variant="primary" onClick={onCreateClass}>
+          <PlusIcon className="w-5 h-5 mr-2" />
+          Nouvelle Classe
+        </Button>
+      </div>
 
-        {/* ── Stats ── */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 14, marginBottom: 28 }}>
-          <StatCard label="Total classes" value={stats.total} icon="🎓" accent="#4F46E5" />
-          <StatCard label="Classes actives" value={stats.active} icon="✅" accent="#059669" />
-          <StatCard label="Élèves inscrits" value={stats.students} icon="👥" accent="#0891B2" />
-          <StatCard label="Enseignants" value={stats.teachers} icon="👨‍🏫" accent="#D97706" />
-        </div>
+      {/* ── Stats ── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard label="Total classes" value={stats.total} Icon={AcademicCapIcon} colorClass="text-indigo-600 dark:text-indigo-400" bgClass="bg-indigo-100 dark:bg-indigo-900/40" />
+        <StatCard label="Classes actives" value={stats.active} Icon={BookOpenIcon} colorClass="text-green-600 dark:text-green-400" bgClass="bg-green-100 dark:bg-green-900/40" />
+        <StatCard label="Élèves inscrits" value={stats.students} Icon={UserGroupIcon} colorClass="text-cyan-600 dark:text-cyan-400" bgClass="bg-cyan-100 dark:bg-cyan-900/40" />
+        <StatCard label="Enseignants" value={stats.teachers} Icon={UserIcon} colorClass="text-amber-600 dark:text-amber-400" bgClass="bg-amber-100 dark:bg-amber-900/40" />
+      </div>
 
-        {/* ── Barre de filtres ── */}
-        <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: 12, padding: '16px 20px', marginBottom: 24, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
-          {/* Recherche */}
-          <div style={{ position: 'relative', flex: '1 1 220px' }}>
-            <svg style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF' }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      {/* ── Barre de filtres ── */}
+      <Card padding="p-5" className="shadow-sm border-gray-100 dark:border-gray-800">
+        <div className="flex flex-col lg:flex-row gap-4 mb-5">
+          {/* Recherche principale */}
+          <div className="flex-1 relative group">
+            <MagnifyingGlassIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
             <input
               type="text"
-              placeholder="Rechercher classe, prof, matière..."
+              placeholder="Rechercher une classe, un professeur ou une matière..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              style={{ width: '100%', paddingLeft: 34, paddingRight: 12, paddingTop: 8, paddingBottom: 8, border: '1px solid #E5E7EB', borderRadius: 8, fontSize: 14, outline: 'none', boxSizing: 'border-box', color: '#111827', background: '#F9FAFB' }}
+              className="w-full pl-11 pr-4 py-2.5 bg-gray-50/50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 dark:text-white transition-all outline-none"
             />
           </div>
-          {/* Niveau */}
-          <select
-            value={levelFilter}
-            onChange={e => setLevelFilter(e.target.value)}
-            style={{ padding: '8px 12px', border: '1px solid #E5E7EB', borderRadius: 8, fontSize: 14, color: '#374151', background: '#F9FAFB', cursor: 'pointer', outline: 'none' }}
-          >
-            {levels.map(l => <option key={l} value={l}>{l === 'all' ? 'Tous niveaux' : l}</option>)}
-          </select>
-          {/* Statut */}
-          <select
-            value={statusFilter}
-            onChange={e => setStatusFilter(e.target.value)}
-            style={{ padding: '8px 12px', border: '1px solid #E5E7EB', borderRadius: 8, fontSize: 14, color: '#374151', background: '#F9FAFB', cursor: 'pointer', outline: 'none' }}
-          >
-            <option value="all">Tous statuts</option>
-            <option value="active">Actives</option>
-            <option value="inactive">Inactives</option>
-          </select>
-          {/* Tri */}
-          <select
-            value={sortBy}
-            onChange={e => setSortBy(e.target.value)}
-            style={{ padding: '8px 12px', border: '1px solid #E5E7EB', borderRadius: 8, fontSize: 14, color: '#374151', background: '#F9FAFB', cursor: 'pointer', outline: 'none' }}
-          >
-            <option value="name">Trier par nom</option>
-            <option value="students">Trier par effectif</option>
-            <option value="teacher">Trier par prof</option>
-          </select>
-          {/* Toggle vue */}
-          <div style={{ display: 'flex', gap: 4, background: '#F3F4F6', borderRadius: 8, padding: 3, marginLeft: 'auto' }}>
-            {['grid', 'list'].map(mode => (
-              <button key={mode} onClick={() => setViewMode(mode)} style={{ padding: '5px 10px', borderRadius: 6, border: 'none', cursor: 'pointer', fontSize: 13, background: viewMode === mode ? '#fff' : 'transparent', color: viewMode === mode ? '#111827' : '#6B7280', boxShadow: viewMode === mode ? '0 1px 3px rgba(0,0,0,0.1)' : 'none', transition: 'all 0.15s' }}>
-                {mode === 'grid' ? '⊞' : '☰'}
+
+          {/* Sélecteurs de filtres rapides */}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl px-2 py-1">
+              <span className="text-[10px] uppercase tracking-wider font-bold text-gray-400 px-2 border-r border-gray-200 dark:border-gray-700 mr-1">Vue</span>
+              <button 
+                onClick={() => setViewMode('grid')} 
+                className={`p-1.5 rounded-lg transition-all ${viewMode === 'grid' ? 'bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
+                title="Vue en grille"
+              >
+                <ViewColumnsIcon className="w-5 h-5" />
               </button>
-            ))}
+              <button 
+                onClick={() => setViewMode('list')} 
+                className={`p-1.5 rounded-lg transition-all ${viewMode === 'list' ? 'bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
+                title="Vue en liste"
+              >
+                <ListBulletIcon className="w-5 h-5" />
+              </button>
+            </div>
           </div>
         </div>
+        
+        <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-gray-100 dark:border-gray-800">
+          <div className="flex flex-wrap items-center gap-3 flex-1">
+            <select
+              value={levelFilter}
+              onChange={e => setLevelFilter(e.target.value)}
+              className="pl-3 pr-8 py-2 bg-transparent border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 dark:text-white outline-none appearance-none cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+              style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0.5rem center', backgroundSize: '1.25rem' }}
+            >
+              {levels.map(l => <option key={l} value={l}>{l === 'all' ? 'Tous les niveaux' : l}</option>)}
+            </select>
+            
+            <select
+              value={statusFilter}
+              onChange={e => setStatusFilter(e.target.value)}
+              className="pl-3 pr-8 py-2 bg-transparent border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 dark:text-white outline-none appearance-none cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+              style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0.5rem center', backgroundSize: '1.25rem' }}
+            >
+              <option value="all">Tous les statuts</option>
+              <option value="active">Actives</option>
+              <option value="inactive">Inactives</option>
+            </select>
+            
+            <select
+              value={sortBy}
+              onChange={e => setSortBy(e.target.value)}
+              className="pl-3 pr-8 py-2 bg-transparent border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 dark:text-white outline-none appearance-none cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+              style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0.5rem center', backgroundSize: '1.25rem' }}
+            >
+              <option value="name">Trier par nom</option>
+              <option value="students">Trier par effectif</option>
+              <option value="teacher">Trier par prof</option>
+            </select>
+          </div>
 
-        {/* ── Résultats ── */}
-        <div style={{ marginBottom: 12 }}>
-          <p style={{ fontSize: 13, color: '#6B7280', margin: 0 }}>{filtered.length} classe{filtered.length !== 1 ? 's' : ''} trouvée{filtered.length !== 1 ? 's' : ''}</p>
+          <div className="text-xs font-medium text-gray-400 bg-gray-50 dark:bg-gray-900/50 px-3 py-1.5 rounded-full border border-gray-200 dark:border-gray-700">
+            {filtered.length} classe{filtered.length !== 1 ? 's' : ''} trouvée{filtered.length !== 1 ? 's' : ''}
+          </div>
         </div>
+      </Card>
 
-        {filtered.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '60px 20px', background: '#fff', borderRadius: 12, border: '1px solid #E5E7EB' }}>
-            <div style={{ fontSize: 48, marginBottom: 12 }}>🔍</div>
-            <h3 style={{ color: '#374151', margin: '0 0 8px', fontSize: 18 }}>Aucune classe trouvée</h3>
-            <p style={{ color: '#9CA3AF', margin: 0, fontSize: 14 }}>Essayez de modifier vos filtres de recherche</p>
+
+      {/* ── Résultats ── */}
+      {filtered.length === 0 ? (
+        <Card padding="py-16 px-6" className="text-center">
+          <div className="w-16 h-16 mx-auto bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4">
+            <MagnifyingGlassIcon className="w-8 h-8 text-gray-400" />
           </div>
-        ) : viewMode === 'grid' ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 16 }}>
-            {filtered.map(cls => <ClassCard key={cls.id} cls={cls} onView={handleView} onEdit={handleEdit} />)}
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Aucune classe trouvée</h3>
+          <p className="text-gray-500 dark:text-gray-400">Essayez de modifier vos filtres de recherche</p>
+        </Card>
+      ) : viewMode === 'grid' ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {filtered.map(cls => <ClassCard key={cls.id} cls={cls} onView={handleView} onEdit={handleEdit} />)}
+        </div>
+      ) : (
+        <Card padding="p-0" className="overflow-hidden">
+          <div className="divide-y divide-gray-200 dark:divide-gray-700">
+            {filtered.map((cls) => <ClassRow key={cls.id} cls={cls} onView={handleView} onEdit={handleEdit} />)}
           </div>
-        ) : (
-          <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: 12, overflow: 'hidden' }}>
-            {filtered.map((cls, i) => <ClassRow key={cls.id} cls={cls} onView={handleView} onEdit={handleEdit} last={i === filtered.length - 1} />)}
-          </div>
-        )}
-      </div>
+        </Card>
+      )}
     </div>
   );
-};
+}
 
 // ─── Carte de classe (Vue Grille) ─────────────────────────────────────────────
 const ClassCard = ({ cls, onView, onEdit }) => {
-  const [hovered, setHovered] = useState(false);
   const occupancy = Math.round((cls.students / 32) * 100);
 
   return (
-    <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{ background: '#fff', border: `1px solid ${hovered ? cls.color + '80' : '#E5E7EB'}`, borderRadius: 14, overflow: 'hidden', transition: 'all 0.2s', transform: hovered ? 'translateY(-2px)' : 'none', boxShadow: hovered ? `0 8px 24px ${cls.color}20` : '0 1px 3px rgba(0,0,0,0.05)' }}
-    >
+    <div className="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all group">
       {/* Bande colorée */}
-      <div style={{ height: 5, background: `linear-gradient(90deg, ${cls.color}, ${cls.color}80)` }} />
-      <div style={{ padding: '20px' }}>
+      <div className="h-1.5 w-full" style={{ background: `linear-gradient(90deg, ${cls.color}, ${cls.color}80)` }} />
+      
+      <div className="p-6">
         {/* Header carte */}
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 46, height: 46, borderRadius: 12, background: cls.color + '15', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, fontWeight: 800, color: cls.color, border: `1.5px solid ${cls.color}30` }}>
+        <div className="flex items-start justify-between mb-5">
+          <div className="flex items-center gap-3">
+            <div 
+              className="w-12 h-12 rounded-xl flex items-center justify-center text-xl font-bold flex-shrink-0"
+              style={{ backgroundColor: `${cls.color}15`, color: cls.color, border: `1.5px solid ${cls.color}30` }}
+            >
               {cls.name.replace('ème', '').replace(' ', '')}
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#111827' }}>{cls.name}</h3>
-              <p style={{ margin: 0, fontSize: 12, color: '#6B7280' }}>{cls.subject}</p>
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-0.5">{cls.name}</h3>
+              <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">{cls.subject}</p>
             </div>
           </div>
-          <StatusBadge status={cls.status} />
+          {getStatusBadge(cls.status)}
         </div>
 
         {/* Infos */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 16 }}>
-          <InfoItem icon="👨‍🏫" label="Enseignant" value={cls.teacher} />
-          <InfoItem icon="🚪" label="Salle" value={cls.room} />
-          <InfoItem icon="📅" label="Jours" value={cls.schedule} />
-          <InfoItem icon="👥" label="Élèves" value={`${cls.students} élèves`} />
+        <div className="grid grid-cols-2 gap-4 mb-5">
+          <InfoItem Icon={UserIcon} label="Enseignant" value={cls.teacher} />
+          <InfoItem Icon={MapPinIcon} label="Salle" value={cls.room} />
+          <InfoItem Icon={ClockIcon} label="Jours" value={cls.schedule} />
+          <InfoItem Icon={UserGroupIcon} label="Élèves" value={`${cls.students} élèves`} />
         </div>
 
         {/* Barre d'occupation */}
-        <div style={{ marginBottom: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
-            <span style={{ fontSize: 11, color: '#6B7280', fontWeight: 500 }}>OCCUPATION</span>
-            <span style={{ fontSize: 11, color: cls.color, fontWeight: 700 }}>{occupancy}%</span>
+        <div className="mb-6">
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-xs font-bold text-gray-500 dark:text-gray-400 tracking-wider">OCCUPATION</span>
+            <span className="text-xs font-bold" style={{ color: cls.color }}>{occupancy}%</span>
           </div>
-          <div style={{ height: 6, background: '#F3F4F6', borderRadius: 99 }}>
-            <div style={{ height: '100%', width: `${occupancy}%`, background: `linear-gradient(90deg, ${cls.color}, ${cls.color}90)`, borderRadius: 99, transition: 'width 0.5s ease' }} />
+          <div className="h-2 w-full bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+            <div 
+              className="h-full rounded-full transition-all duration-500" 
+              style={{ width: `${occupancy}%`, background: `linear-gradient(90deg, ${cls.color}, ${cls.color}90)` }} 
+            />
           </div>
         </div>
 
         {/* Actions */}
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button onClick={() => onView(cls.id)} style={{ flex: 1, padding: '8px 0', background: cls.color + '10', color: cls.color, border: `1px solid ${cls.color}30`, borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer', transition: 'all 0.15s' }}
-            onMouseEnter={e => { e.currentTarget.style.background = cls.color; e.currentTarget.style.color = '#fff'; }}
-            onMouseLeave={e => { e.currentTarget.style.background = cls.color + '10'; e.currentTarget.style.color = cls.color; }}
+        <div className="flex gap-2">
+          <Button 
+            variant="secondary" 
+            className="flex-1 justify-center"
+            onClick={() => onView(cls.id)}
+            style={{ color: cls.color, backgroundColor: `${cls.color}10`, borderColor: `${cls.color}30` }}
           >
-            Voir détails
-          </button>
-          <button onClick={() => onEdit(cls.id)} style={{ padding: '8px 14px', background: 'transparent', color: '#6B7280', border: '1px solid #E5E7EB', borderRadius: 8, fontSize: 13, cursor: 'pointer', transition: 'all 0.15s' }}
-            onMouseEnter={e => { e.currentTarget.style.background = '#F3F4F6'; e.currentTarget.style.color = '#374151'; }}
-            onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#6B7280'; }}
+            <EyeIcon className="w-4 h-4 mr-2" />
+            Voir
+          </Button>
+          <Button 
+            variant="secondary" 
+            className="px-3"
+            onClick={() => onEdit(cls.id)}
           >
-            ✏️
-          </button>
+            <PencilIcon className="w-4 h-4" />
+          </Button>
         </div>
       </div>
     </div>
   );
 };
 
-const InfoItem = ({ icon, label, value }) => (
+const InfoItem = ({ Icon, label, value }) => (
   <div>
-    <div style={{ fontSize: 10, color: '#9CA3AF', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 2 }}>{label}</div>
-    <div style={{ fontSize: 13, color: '#374151', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 4 }}>
-      <span style={{ fontSize: 12 }}>{icon}</span> {value}
+    <div className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">{label}</div>
+    <div className="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
+      <Icon className="w-4 h-4 text-gray-400 dark:text-gray-500" /> 
+      <span className="truncate">{value}</span>
     </div>
   </div>
 );
 
 // ─── Ligne de classe (Vue Liste) ──────────────────────────────────────────────
-const ClassRow = ({ cls, onView, onEdit, last }) => {
-  const [hovered, setHovered] = useState(false);
+const ClassRow = ({ cls, onView, onEdit }) => {
   return (
-    <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '14px 20px', borderBottom: last ? 'none' : '1px solid #F3F4F6', background: hovered ? '#F9FAFB' : '#fff', transition: 'background 0.15s', cursor: 'pointer' }}
-    >
-      <div style={{ width: 38, height: 38, borderRadius: 10, background: cls.color + '15', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800, color: cls.color, flexShrink: 0 }}>
+    <div className="flex items-center gap-4 p-4 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors cursor-default group">
+      <div 
+        className="w-10 h-10 rounded-lg flex items-center justify-center text-sm font-bold flex-shrink-0"
+        style={{ backgroundColor: `${cls.color}15`, color: cls.color }}
+      >
         {cls.name.replace('ème', '').replace(' ', '')}
       </div>
-      <div style={{ flex: '1 1 120px', minWidth: 0 }}>
-        <div style={{ fontWeight: 600, color: '#111827', fontSize: 14 }}>{cls.name}</div>
-        <div style={{ fontSize: 12, color: '#6B7280' }}>{cls.subject}</div>
+      
+      <div className="flex-1 min-w-[120px]">
+        <div className="font-bold text-gray-900 dark:text-white text-sm">{cls.name}</div>
+        <div className="text-xs text-gray-500 dark:text-gray-400 font-medium mt-0.5">{cls.subject}</div>
       </div>
-      <div style={{ flex: '1 1 140px', minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+      
+      <div className="flex-1 min-w-[140px] flex items-center gap-3">
         <Avatar name={cls.teacher} color={cls.color} />
-        <span style={{ fontSize: 13, color: '#374151', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{cls.teacher}</span>
+        <span className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate">{cls.teacher}</span>
       </div>
-      <div style={{ fontSize: 13, color: '#374151', flexShrink: 0, width: 60, textAlign: 'center' }}>
-        <span style={{ fontWeight: 700 }}>{cls.students}</span> <span style={{ color: '#9CA3AF' }}>élèves</span>
+      
+      <div className="w-20 text-center flex-shrink-0">
+        <span className="font-bold text-gray-900 dark:text-white text-sm">{cls.students}</span>
+        <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">élèves</span>
       </div>
-      <div style={{ flexShrink: 0, width: 55 }}><StatusBadge status={cls.status} /></div>
-      <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-        <button onClick={() => onView(cls.id)} style={{ padding: '6px 14px', background: cls.color, color: '#fff', border: 'none', borderRadius: 7, fontSize: 12, fontWeight: 600, cursor: 'pointer', opacity: hovered ? 1 : 0.85, transition: 'opacity 0.15s' }}>Voir</button>
-        <button onClick={() => onEdit(cls.id)} style={{ padding: '6px 10px', background: 'transparent', color: '#6B7280', border: '1px solid #E5E7EB', borderRadius: 7, fontSize: 12, cursor: 'pointer' }}>✏️</button>
+      
+      <div className="w-24 flex-shrink-0 flex justify-center">
+        {getStatusBadge(cls.status)}
+      </div>
+      
+      <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
+        <Button variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => onView(cls.id)}>
+          <EyeIcon className="w-4 h-4 mr-1" />
+          Voir
+        </Button>
+        <Button variant="secondary" className="px-2.5 py-1.5" onClick={() => onEdit(cls.id)}>
+          <PencilIcon className="w-4 h-4" />
+        </Button>
       </div>
     </div>
   );
 };
-
-export default ClassesList;

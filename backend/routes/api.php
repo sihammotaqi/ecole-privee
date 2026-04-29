@@ -58,9 +58,9 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // Dashboard routes
-    Route::get('dashboard', [DashboardController::class, 'index']);
-    Route::get('dashboard/stats', [DashboardController::class, 'stats']);
-    Route::get('dashboard/notifications', [DashboardController::class, 'notifications']);
+    Route::get('dashboard/admin', [DashboardController::class, 'index']);
+    Route::get('dashboard/teacher', [DashboardController::class, 'teacherStats']);
+    Route::get('dashboard/student', [DashboardController::class, 'studentStats']);
 
     // User management routes (Admin/Director only)
     Route::middleware(['role:admin|director'])->prefix('users')->group(function () {

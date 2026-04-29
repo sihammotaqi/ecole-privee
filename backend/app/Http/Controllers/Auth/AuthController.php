@@ -198,7 +198,7 @@ class AuthController extends Controller
                 'role.permissions',
                 'student',
                 'teacher',
-                'parent',
+                'schoolParent',
             ]);
 
             return response()->json([

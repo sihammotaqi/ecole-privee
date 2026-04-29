@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#3b82f6" />
   <meta name="description" content="Scholaria - Système de gestion d'école moderne et complet" />
   <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-  <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+  <!-- <link rel="manifest" href="%PUBLIC_URL%/manifest.json" /> -->
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -145,7 +145,8 @@
       // You could show an offline notification here
     });
 
-    // Service Worker registration for PWA capabilities
+    // Service Worker registration disabled for now
+    /*
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('/sw.js')
@@ -157,6 +158,7 @@
           });
       });
     }
+    */
   </script>
 </body>
 

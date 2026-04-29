@@ -1,7 +1,13 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
+import { PageHeader, Card, Button, Badge, Select } from '../../components/ui';
+import {
+  ArrowDownTrayIcon,
+  BanknotesIcon,
+  ArrowTrendingUpIcon,
+  ArrowTrendingDownIcon
+} from '@heroicons/react/24/outline';
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
-const MONTHS = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun'];
 
 const MONTHLY_DATA = [
   { month: 'Jan', recettes: 420000, depenses: 310000 },
@@ -36,19 +42,19 @@ const BarChart = ({ data }) => {
         const depPct = (d.depenses / maxVal) * 100;
         return (
           <div key={d.month} className="flex-1 flex flex-col items-center gap-1">
-            <div className="w-full flex items-end gap-0.5 h-24">
+            <div className="w-full flex items-end justify-center gap-1 h-24">
               <div
-                className="flex-1 bg-emerald-400 rounded-t-sm transition-all duration-500 hover:bg-emerald-500 cursor-pointer"
+                className="w-1/2 max-w-[12px] bg-emerald-400 dark:bg-emerald-500 rounded-t-md transition-all duration-500 hover:bg-emerald-500 dark:hover:bg-emerald-400 cursor-pointer"
                 style={{ height: `${recPct}%` }}
                 title={`Recettes: ${fmt(d.recettes)}`}
               />
               <div
-                className="flex-1 bg-rose-300 rounded-t-sm transition-all duration-500 hover:bg-rose-400 cursor-pointer"
+                className="w-1/2 max-w-[12px] bg-rose-400 dark:bg-rose-500 rounded-t-md transition-all duration-500 hover:bg-rose-500 dark:hover:bg-rose-400 cursor-pointer"
                 style={{ height: `${depPct}%` }}
                 title={`Dépenses: ${fmt(d.depenses)}`}
               />
             </div>
-            <span className="text-xs text-slate-400 font-medium">{d.month}</span>
+            <span className="text-xs font-bold text-gray-400 dark:text-gray-500">{d.month}</span>
           </div>
         );
       })}
@@ -57,22 +63,22 @@ const BarChart = ({ data }) => {
 };
 
 // ─── KPI Card ──────────────────────────────────────────────────────────────────
-const KpiCard = ({ label, value, delta, accent, sub }) => (
-  <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-    <p className="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-2">{label}</p>
-    <p className={`text-2xl font-black ${accent} mb-1`}>{value}</p>
+const KpiCard = ({ label, value, delta, accentClass, sub }) => (
+  <Card className="flex flex-col p-5">
+    <p className="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-2">{label}</p>
+    <p className={`text-2xl font-black tabular-nums ${accentClass} mb-1`}>{value}</p>
     {delta != null && (
-      <span className={`inline-flex items-center gap-1 text-xs font-semibold ${delta >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
-        <span>{delta >= 0 ? '↑' : '↓'}</span>
+      <span className={`inline-flex items-center gap-1 text-xs font-bold ${delta >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+        <span>{delta >= 0 ? <ArrowTrendingUpIcon className="w-3.5 h-3.5" /> : <ArrowTrendingDownIcon className="w-3.5 h-3.5" />}</span>
         <span>{Math.abs(delta)}% vs mois précédent</span>
       </span>
     )}
-    {sub && <p className="text-xs text-slate-400 mt-1">{sub}</p>}
-  </div>
+    {sub && <p className="text-xs font-medium text-gray-400 dark:text-gray-500 mt-2">{sub}</p>}
+  </Card>
 );
 
 // ─── Main Component ────────────────────────────────────────────────────────────
-const FinancialReports = () => {
+export default function FinancialReports() {
   const [period,     setPeriod]     = useState('2025');
   const [catFilter,  setCat]        = useState('Tous');
   const [statusFilter, setStatus]   = useState('Tous');
@@ -98,228 +104,209 @@ const FinancialReports = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans">
+    <div className="space-y-6">
       {/* ── Header ── */}
-      <div className="bg-white border-b border-slate-100 px-6 py-5">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-2xl">💰</span>
-              <h1 className="text-2xl font-black text-slate-900 tracking-tight">Rapports Financiers</h1>
-            </div>
-            <p className="text-sm text-slate-500">Bilan, recettes, dépenses et flux de trésorerie</p>
+      <PageHeader
+        title={
+          <div className="flex items-center gap-2">
+            <BanknotesIcon className="w-8 h-8 text-emerald-500" />
+            <span>Rapports Financiers</span>
           </div>
+        }
+        subtitle="Bilan, recettes, dépenses et flux de trésorerie"
+        action={
           <div className="flex items-center gap-3">
-            <select
+            <Select
               value={period}
               onChange={e => setPeriod(e.target.value)}
-              className="px-4 py-2.5 text-sm font-semibold bg-slate-100 border-0 rounded-xl cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-            >
-              {['2025', '2024', '2023'].map(y => <option key={y}>{y}</option>)}
-            </select>
-            <button className="flex items-center gap-2 text-sm font-semibold text-white bg-emerald-600 px-4 py-2.5 rounded-xl hover:bg-emerald-700 transition">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-              </svg>
+              options={[
+                { value: '2025', label: '2025' },
+                { value: '2024', label: '2024' },
+                { value: '2023', label: '2023' }
+              ]}
+              className="w-32"
+            />
+            <Button icon={ArrowDownTrayIcon} className="bg-emerald-600 hover:bg-emerald-700 text-white">
               Exporter PDF
-            </button>
+            </Button>
           </div>
-        </div>
+        }
+      />
 
-        {/* Tabs */}
-        <div className="max-w-6xl mx-auto mt-4 flex gap-1">
-          {tabs.map(t => (
-            <button
-              key={t.id}
-              onClick={() => setActiveTab(t.id)}
-              className={`px-4 py-2 text-sm font-semibold rounded-lg transition ${
-                activeTab === t.id
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+      {/* Tabs Navigation */}
+      <div className="flex gap-2 border-b border-gray-200 dark:border-gray-700 pb-px">
+        {tabs.map(t => (
+          <button
+            key={t.id}
+            onClick={() => setActiveTab(t.id)}
+            className={`px-4 py-2.5 text-sm font-bold border-b-2 transition-colors ${
+              activeTab === t.id
+                ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 dark:hover:border-gray-600'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
-      <div className="max-w-6xl mx-auto px-6 py-8 space-y-6">
+      <div className="space-y-6 pt-2">
 
         {activeTab === 'overview' && (
           <>
             {/* KPIs */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <KpiCard label="Total Recettes" value={fmt(totalRec)}     delta={+8.2}  accent="text-emerald-600"/>
-              <KpiCard label="Total Dépenses" value={fmt(Math.abs(totalDep))} delta={-3.1} accent="text-rose-600"/>
+              <KpiCard label="Total Recettes" value={fmt(totalRec)}     delta={+8.2}  accentClass="text-emerald-600 dark:text-emerald-400"/>
+              <KpiCard label="Total Dépenses" value={fmt(Math.abs(totalDep))} delta={-3.1} accentClass="text-rose-600 dark:text-rose-400"/>
               <KpiCard
                 label="Solde Net"
                 value={fmt(solde)}
-                accent={solde >= 0 ? 'text-slate-900' : 'text-rose-600'}
+                accentClass={solde >= 0 ? 'text-gray-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'}
                 sub={solde >= 0 ? 'Excédentaire' : 'Déficitaire'}
               />
-              <KpiCard label="Taux d'Épargne" value={`${tauxEpargne}%`} accent="text-indigo-600" sub="Recettes nettes"/>
+              <KpiCard label="Taux d'Épargne" value={`${tauxEpargne}%`} accentClass="text-indigo-600 dark:text-indigo-400" sub="Recettes nettes"/>
             </div>
 
             {/* Chart + Legend */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-sm font-bold text-slate-800">Évolution Mensuelle – {period}</h2>
-                <div className="flex items-center gap-4 text-xs text-slate-500">
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded-sm bg-emerald-400 inline-block"/>Recettes
+            <Card>
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider">Évolution Mensuelle – {period}</h2>
+                <div className="flex items-center gap-4 text-xs font-bold text-gray-500 dark:text-gray-400">
+                  <span className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-sm bg-emerald-400 dark:bg-emerald-500 inline-block"/>Recettes
                   </span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded-sm bg-rose-300 inline-block"/>Dépenses
+                  <span className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-sm bg-rose-400 dark:bg-rose-500 inline-block"/>Dépenses
                   </span>
                 </div>
               </div>
               <BarChart data={MONTHLY_DATA}/>
-            </div>
+            </Card>
 
             {/* Category breakdown */}
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid lg:grid-cols-2 gap-6">
               {/* Recettes breakdown */}
-              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-                <h3 className="text-sm font-bold text-slate-800 mb-4">Recettes par source</h3>
-                <div className="space-y-3">
+              <Card>
+                <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-6">Recettes par source</h3>
+                <div className="space-y-4">
                   {[
-                    { label: 'Inscriptions',  pct: 49, color: 'bg-emerald-500' },
-                    { label: 'Subventions',   pct: 26, color: 'bg-emerald-400' },
-                    { label: 'Résidences',    pct: 18, color: 'bg-emerald-300' },
-                    { label: 'Dons',          pct:  7, color: 'bg-emerald-200' },
+                    { label: 'Inscriptions',  pct: 49, color: 'bg-emerald-500 dark:bg-emerald-400' },
+                    { label: 'Subventions',   pct: 26, color: 'bg-emerald-400 dark:bg-emerald-500' },
+                    { label: 'Résidences',    pct: 18, color: 'bg-emerald-300 dark:bg-emerald-600' },
+                    { label: 'Dons',          pct:  7, color: 'bg-emerald-200 dark:bg-emerald-700' },
                   ].map(({ label, pct, color }) => (
-                    <div key={label} className="flex items-center gap-3">
-                      <span className="text-xs text-slate-500 w-24 flex-shrink-0">{label}</span>
-                      <div className="flex-1 bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div key={label} className="flex items-center gap-4">
+                      <span className="text-xs font-bold text-gray-500 dark:text-gray-400 w-28 flex-shrink-0">{label}</span>
+                      <div className="flex-1 bg-gray-100 dark:bg-gray-800 rounded-full h-2.5 overflow-hidden">
                         <div className={`h-full rounded-full ${color} transition-all duration-500`} style={{ width: `${pct}%` }}/>
                       </div>
-                      <span className="text-xs font-bold text-slate-600 w-8 text-right">{pct}%</span>
+                      <span className="text-xs font-black text-gray-700 dark:text-gray-300 w-10 text-right">{pct}%</span>
                     </div>
                   ))}
                 </div>
-              </div>
+              </Card>
 
               {/* Dépenses breakdown */}
-              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-                <h3 className="text-sm font-bold text-slate-800 mb-4">Dépenses par poste</h3>
-                <div className="space-y-3">
+              <Card>
+                <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-6">Dépenses par poste</h3>
+                <div className="space-y-4">
                   {[
-                    { label: 'Salaires',     pct: 58, color: 'bg-rose-500' },
-                    { label: 'Entretien',    pct: 17, color: 'bg-rose-400' },
-                    { label: 'Matériel',     pct: 13, color: 'bg-rose-300' },
-                    { label: 'Logiciels',    pct:  5, color: 'bg-rose-200' },
-                    { label: 'Autres',       pct:  7, color: 'bg-rose-100' },
+                    { label: 'Salaires',     pct: 58, color: 'bg-rose-500 dark:bg-rose-400' },
+                    { label: 'Entretien',    pct: 17, color: 'bg-rose-400 dark:bg-rose-500' },
+                    { label: 'Matériel',     pct: 13, color: 'bg-rose-300 dark:bg-rose-600' },
+                    { label: 'Logiciels',    pct:  5, color: 'bg-rose-200 dark:bg-rose-700' },
+                    { label: 'Autres',       pct:  7, color: 'bg-rose-100 dark:bg-rose-800' },
                   ].map(({ label, pct, color }) => (
-                    <div key={label} className="flex items-center gap-3">
-                      <span className="text-xs text-slate-500 w-24 flex-shrink-0">{label}</span>
-                      <div className="flex-1 bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div key={label} className="flex items-center gap-4">
+                      <span className="text-xs font-bold text-gray-500 dark:text-gray-400 w-28 flex-shrink-0">{label}</span>
+                      <div className="flex-1 bg-gray-100 dark:bg-gray-800 rounded-full h-2.5 overflow-hidden">
                         <div className={`h-full rounded-full ${color} transition-all duration-500`} style={{ width: `${pct}%` }}/>
                       </div>
-                      <span className="text-xs font-bold text-slate-600 w-8 text-right">{pct}%</span>
+                      <span className="text-xs font-black text-gray-700 dark:text-gray-300 w-10 text-right">{pct}%</span>
                     </div>
                   ))}
                 </div>
-              </div>
+              </Card>
             </div>
           </>
         )}
 
         {activeTab === 'transactions' && (
-          <>
+          <Card className="p-0 sm:p-0">
             {/* Filters */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
-              <div className="flex flex-col sm:flex-row gap-3">
-                <select value={catFilter} onChange={e => setCat(e.target.value)}
-                  className="px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none appearance-none cursor-pointer">
-                  {cats.map(c => <option key={c}>{c}</option>)}
-                </select>
-                <select value={statusFilter} onChange={e => setStatus(e.target.value)}
-                  className="px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none appearance-none cursor-pointer">
-                  {statuses.map(s => <option key={s}>{s}</option>)}
-                </select>
-                <span className="sm:ml-auto text-sm text-slate-400 self-center">
+            <div className="p-5 border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
+              <div className="flex flex-col sm:flex-row gap-4 items-center">
+                <div className="w-full sm:w-48">
+                  <Select
+                    value={catFilter}
+                    onChange={e => setCat(e.target.value)}
+                    options={cats.map(c => ({ value: c, label: c }))}
+                  />
+                </div>
+                <div className="w-full sm:w-48">
+                  <Select
+                    value={statusFilter}
+                    onChange={e => setStatus(e.target.value)}
+                    options={statuses.map(s => ({ value: s, label: s }))}
+                  />
+                </div>
+                <span className="sm:ml-auto text-sm font-bold text-gray-500 dark:text-gray-400">
                   {filtered.length} transaction{filtered.length > 1 ? 's' : ''}
                 </span>
               </div>
             </div>
 
             {/* Transactions table */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-              {/* Desktop */}
-              <div className="hidden md:block overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-slate-100">
-                      {['Libellé', 'Catégorie', 'Statut', 'Date', 'Montant'].map(h => (
-                        <th key={h} className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-400 text-left last:text-right">{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-50">
-                    {filtered.map(t => (
-                      <tr key={t.id} className="hover:bg-slate-50/60 transition-colors">
-                        <td className="px-5 py-4 font-medium text-slate-800">{t.label}</td>
-                        <td className="px-5 py-4">
-                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                            t.cat === 'Recette'
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : 'bg-rose-50 text-rose-700 border border-rose-200'
-                          }`}>{t.cat}</span>
-                        </td>
-                        <td className="px-5 py-4">
-                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
-                            t.status === 'Validé'
-                              ? 'bg-green-50 text-green-700 border-green-200'
-                              : 'bg-amber-50 text-amber-700 border-amber-200'
-                          }`}>{t.status}</span>
-                        </td>
-                        <td className="px-5 py-4 text-slate-400 tabular-nums">{t.date}</td>
-                        <td className={`px-5 py-4 font-bold tabular-nums text-right ${t.amount >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
-                          {t.amount >= 0 ? '+' : '−'} {fmt(t.amount)}
-                        </td>
-                      </tr>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead>
+                  <tr className="border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
+                    {['Libellé', 'Catégorie', 'Statut', 'Date', 'Montant'].map(h => (
+                      <th key={h} className="px-5 py-3 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 last:text-right">{h}</th>
                     ))}
-                  </tbody>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                  {filtered.map(t => (
+                    <tr key={t.id} className="hover:bg-gray-50/60 dark:hover:bg-gray-800/60 transition-colors">
+                      <td className="px-5 py-4 font-bold text-gray-900 dark:text-white">{t.label}</td>
+                      <td className="px-5 py-4">
+                        <Badge variant={t.cat === 'Recette' ? 'success' : 'danger'}>{t.cat}</Badge>
+                      </td>
+                      <td className="px-5 py-4">
+                        <Badge variant={t.status === 'Validé' ? 'success' : 'warning'}>{t.status}</Badge>
+                      </td>
+                      <td className="px-5 py-4 font-bold text-gray-500 dark:text-gray-400 tabular-nums">{t.date}</td>
+                      <td className={`px-5 py-4 font-black tabular-nums text-right ${t.amount >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                        {t.amount >= 0 ? '+' : '−'} {fmt(t.amount)}
+                      </td>
+                    </tr>
+                  ))}
+                  {filtered.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="text-center py-12 text-gray-400 dark:text-gray-500 text-sm font-bold">
+                        Aucune transaction ne correspond à ces critères.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+                {filtered.length > 0 && (
                   <tfoot>
-                    <tr className="border-t-2 border-slate-100 bg-slate-50">
-                      <td colSpan={4} className="px-5 py-3 text-xs font-bold uppercase text-slate-500 tracking-wider">Solde total</td>
-                      <td className={`px-5 py-3 font-black text-sm text-right tabular-nums ${solde >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                    <tr className="border-t-2 border-gray-100 dark:border-gray-700 bg-gray-50/80 dark:bg-gray-800/80">
+                      <td colSpan={4} className="px-5 py-4 text-xs font-black uppercase text-gray-500 dark:text-gray-400 tracking-wider">Solde total affiché</td>
+                      <td className={`px-5 py-4 font-black text-base text-right tabular-nums ${solde >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                         {solde >= 0 ? '+' : '−'} {fmt(solde)}
                       </td>
                     </tr>
                   </tfoot>
-                </table>
-              </div>
-
-              {/* Mobile cards */}
-              <div className="md:hidden divide-y divide-slate-100">
-                {filtered.map(t => (
-                  <div key={t.id} className="p-4">
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <p className="text-sm font-medium text-slate-800 leading-snug flex-1">{t.label}</p>
-                      <p className={`text-sm font-black flex-shrink-0 ${t.amount >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
-                        {t.amount >= 0 ? '+' : '−'}{fmt(t.amount)}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-                        t.cat === 'Recette' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
-                      }`}>{t.cat}</span>
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                        t.status === 'Validé' ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700'
-                      }`}>{t.status}</span>
-                      <span className="text-xs text-slate-400">{t.date}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                )}
+              </table>
             </div>
-          </>
+
+            {/* Mobile transactions (fallback layout info: we rely on standard overflow-x-auto, but can keep basic mobile stack if needed, removed here to rely on responsive table scroll which is cleaner in Cards) */}
+          </Card>
         )}
       </div>
     </div>
   );
-};
-
-export default FinancialReports;
+}

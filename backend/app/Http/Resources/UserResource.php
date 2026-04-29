@@ -53,18 +53,16 @@ class UserResource extends JsonResource
                 return $roleData;
             }),
 
-            'permissions' => $this->when($this->relationLoaded('role') && $this->role->relationLoaded('permissions'), function () {
-                return $this->role->permissions->map(function ($permission) {
-                    return [
-                        'id' => $permission->id,
-                        'name' => $permission->name,
-                        'display_name' => $permission->display_name,
-                        'module' => $permission->module,
-                        'action' => $permission->action,
-                        'resource' => $permission->resource,
-                        'icon' => $permission->icon,
-                    ];
-                });
+            'permissions' => $this->getAllPermissions()->map(function ($permission) {
+                return [
+                    'id'           => $permission->id,
+                    'name'         => $permission->name,
+                    'display_name' => $permission->display_name,
+                    'module'       => $permission->module,
+                    'action'       => $permission->action,
+                    'resource'     => $permission->resource,
+                    'icon'         => $permission->icon,
+                ];
             }),
 
             // Role-specific data

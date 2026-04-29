@@ -1,4 +1,14 @@
-﻿import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Card, Button, Badge, Select } from '../../components/ui';
+import { 
+  ArrowLeftIcon,
+  PlayIcon,
+  PauseIcon,
+  ArrowPathIcon,
+  ExclamationTriangleIcon,
+  CheckCircleIcon,
+  InformationCircleIcon
+} from '@heroicons/react/24/outline';
 
 // ─── Données et constantes ──────────────────────────────────────────────────
 
@@ -25,11 +35,11 @@ const HISTORY_EVENTS = [
   { time: '07:52', event: 'Ralentissement — trafic dense', type: 'warning' },
 ];
 
-const eventColors = {
-  info:    'bg-blue-100 text-blue-700',
-  success: 'bg-emerald-100 text-emerald-700',
-  warning: 'bg-amber-100 text-amber-700',
-  danger:  'bg-rose-100 text-rose-700',
+const eventStyles = {
+  info:    { bg: 'bg-indigo-100 dark:bg-indigo-900/30', text: 'text-indigo-700 dark:text-indigo-400', icon: InformationCircleIcon },
+  success: { bg: 'bg-emerald-100 dark:bg-emerald-900/30', text: 'text-emerald-700 dark:text-emerald-400', icon: CheckCircleIcon },
+  warning: { bg: 'bg-amber-100 dark:bg-amber-900/30', text: 'text-amber-700 dark:text-amber-400', icon: ExclamationTriangleIcon },
+  danger:  { bg: 'bg-rose-100 dark:bg-rose-900/30', text: 'text-rose-700 dark:text-rose-400', icon: ExclamationTriangleIcon },
 };
 
 // ─── Hook simulation GPS ─────────────────────────────────────────────────────
@@ -65,11 +75,11 @@ const useGpsSimulation = (initialProgress = 30) => {
 // ─── Sous-composants ────────────────────────────────────────────────────────
 
 const StatCard = ({ label, value, sub, highlight }) => (
-  <div className={`rounded-xl p-4 text-center ${highlight ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200'}`}>
-    <div className={`text-xs mb-1 ${highlight ? 'text-blue-200' : 'text-slate-400'}`}>{label}</div>
-    <div className={`text-xl font-bold tabular-nums ${highlight ? 'text-white' : 'text-slate-800'}`}>{value}</div>
-    {sub && <div className={`text-xs mt-0.5 ${highlight ? 'text-blue-200' : 'text-slate-400'}`}>{sub}</div>}
-  </div>
+  <Card className={`flex flex-col items-center justify-center text-center p-4 ${highlight ? 'bg-indigo-600 dark:bg-indigo-700 border-indigo-600 dark:border-indigo-700' : ''}`}>
+    <div className={`text-xs font-bold mb-1 ${highlight ? 'text-indigo-200' : 'text-gray-500 dark:text-gray-400'}`}>{label}</div>
+    <div className={`text-2xl font-black tabular-nums ${highlight ? 'text-white' : 'text-gray-900 dark:text-white'}`}>{value}</div>
+    {sub && <div className={`text-xs font-bold mt-1 ${highlight ? 'text-indigo-200' : 'text-gray-400 dark:text-gray-500'}`}>{sub}</div>}
+  </Card>
 );
 
 // Barre de trajet animée
@@ -79,24 +89,25 @@ const RouteLine = ({ progress, stops }) => {
 
   return (
     <div
-      className="relative w-full rounded-xl overflow-hidden"
-      style={{ height: 130, background: 'linear-gradient(135deg,#e8f0e8,#dce8dc)' }}
+      className="relative w-full rounded-xl overflow-hidden min-h-[130px] flex items-center"
+      style={{ background: 'linear-gradient(135deg,#e8f0e8,#dce8dc)' }}
       role="img"
       aria-label={`Bus à ${Math.round(progress)}% du trajet`}
     >
+      <div className="absolute inset-0 dark:bg-gray-900/60 pointer-events-none mix-blend-color z-0" />
       {/* Grille */}
-      <svg width="100%" height="100%" className="absolute inset-0 opacity-20">
-        {[20,40,60,80].map(x => <line key={x} x1={`${x}%`} y1="0" x2={`${x}%`} y2="100%" stroke="#6b7280" strokeWidth="0.5"/>)}
+      <svg width="100%" height="100%" className="absolute inset-0 opacity-20 dark:opacity-10 z-10">
+        {[20,40,60,80].map(x => <line key={x} x1={`${x}%`} y1="0" x2={`${x}%`} y2="100%" stroke="currentColor" className="text-gray-900 dark:text-white" strokeWidth="0.5"/>)}
       </svg>
 
       {/* Ligne du trajet (fond) */}
       <div
-        className="absolute top-1/2 rounded-full bg-slate-300"
+        className="absolute top-1/2 rounded-full bg-gray-300 dark:bg-gray-600 z-10"
         style={{ left: '10%', right: '10%', height: 6, transform: 'translateY(-50%)' }}
       />
       {/* Progression */}
       <div
-        className="absolute top-1/2 rounded-full bg-blue-500 transition-all duration-300"
+        className="absolute top-1/2 rounded-full bg-indigo-500 dark:bg-indigo-400 transition-all duration-300 z-10"
         style={{ left: '10%', width: `${(progress / 100) * trackW}%`, height: 6, transform: 'translateY(-50%)' }}
       />
 
@@ -107,18 +118,18 @@ const RouteLine = ({ progress, stops }) => {
         return (
           <div
             key={stop.id}
-            className="absolute flex flex-col items-center"
+            className="absolute flex flex-col items-center z-20"
             style={{ left: `${left}%`, top: '50%', transform: 'translate(-50%,-50%)' }}
           >
-            <div className={`w-3.5 h-3.5 rounded-full border-2 border-white z-10 ${passed ? 'bg-blue-500' : 'bg-slate-300'}`} />
-            <div className="absolute top-5 text-[10px] text-slate-600 whitespace-nowrap font-medium">{stop.name}</div>
+            <div className={`w-4 h-4 rounded-full border-2 border-white dark:border-gray-900 ${passed ? 'bg-indigo-500 dark:bg-indigo-400' : 'bg-gray-300 dark:bg-gray-600'}`} />
+            <div className="absolute top-6 text-[10px] text-gray-700 dark:text-gray-300 whitespace-nowrap font-bold">{stop.name}</div>
           </div>
         );
       })}
 
       {/* Icône bus */}
       <div
-        className="absolute z-20 flex items-center justify-center bg-blue-600 text-white rounded-lg shadow-lg text-sm font-bold transition-all duration-300"
+        className="absolute z-30 flex items-center justify-center bg-indigo-600 dark:bg-indigo-500 text-white rounded-lg shadow-lg text-sm font-bold transition-all duration-300"
         style={{ left: `${busPos}%`, top: '50%', width: 34, height: 34, transform: 'translate(-50%,-50%)' }}
       >
         🚌
@@ -129,14 +140,7 @@ const RouteLine = ({ progress, stops }) => {
 
 // ─── Composant principal ─────────────────────────────────────────────────────
 
-/**
- * BusTracking — Suivi GPS en temps réel d'un bus scolaire.
- *
- * Props :
- *   busId  — identifiant du bus (défaut 'B-101')
- *   onBack — callback pour revenir en arrière
- */
-const BusTracking = ({ busId = 'B-101', onBack }) => {
+export default function BusTracking({ busId = 'B-101', onBack }) {
   const { progress, speed, isPlaying, toggle, reset } = useGpsSimulation(30);
   const [historyEvents, setHistoryEvents] = useState(HISTORY_EVENTS);
   const [selectedBusId, setSelectedBusId] = useState(busId);
@@ -167,200 +171,202 @@ const BusTracking = ({ busId = 'B-101', onBack }) => {
   const statusLabel = !isPlaying
     ? (progress >= 100 ? 'Arrivé' : 'En pause')
     : 'En mouvement';
-  const statusColor = !isPlaying
-    ? (progress >= 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700')
-    : 'bg-blue-100 text-blue-700';
+  
+  const badgeVariant = !isPlaying
+    ? (progress >= 100 ? 'success' : 'warning')
+    : 'info';
+
+  const busOptions = Object.keys(BUS_DATA).map(id => ({ value: id, label: id }));
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans">
+    <div className="space-y-6">
 
-      {/* En-tête */}
-      <div className="bg-white border-b border-slate-200 px-6 py-4 sticky top-0 z-20">
-        <div className="max-w-screen-lg mx-auto flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-3">
-            {onBack && (
-              <button
-                onClick={onBack}
-                className="text-slate-500 hover:text-slate-800 text-sm font-medium flex items-center gap-1 transition-colors"
-              >
-                ← Retour
-              </button>
-            )}
-            <div>
-              <h1 className="text-base font-bold text-slate-800">Suivi en direct — {selectedBusId}</h1>
-              <div className="text-xs text-slate-400">{busInfo.route} · {busInfo.driver}</div>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            {/* Sélecteur de bus */}
-            <select
-              value={selectedBusId}
-              onChange={e => { setSelectedBusId(e.target.value); reset(); }}
-              className="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-slate-50 focus:outline-none focus:border-blue-400"
+      {/* En-tête avec navigation retour */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-gray-800 p-4 sm:px-6 sm:py-5 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm sticky top-0 z-40">
+        <div className="flex items-center gap-4">
+          {onBack && (
+            <button
+              onClick={onBack}
+              className="p-2 -ml-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+              aria-label="Retour"
             >
-              {Object.keys(BUS_DATA).map(id => <option key={id} value={id}>{id}</option>)}
-            </select>
-            <span className={`text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 ${statusColor}`}>
-              {isPlaying && <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse inline-block"></span>}
-              {statusLabel}
-            </span>
+              <ArrowLeftIcon className="w-5 h-5" />
+            </button>
+          )}
+          <div>
+            <h1 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              Suivi en direct
+              <Badge variant={badgeVariant} className="ml-2 flex items-center gap-1.5">
+                {isPlaying && <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse inline-block" />}
+                {statusLabel}
+              </Badge>
+            </h1>
+            <div className="text-sm font-medium text-gray-500 dark:text-gray-400 mt-1">
+              {busInfo.route} · {busInfo.driver}
+            </div>
           </div>
+        </div>
+        <div className="w-full sm:w-48">
+          <Select
+            value={selectedBusId}
+            onChange={e => { setSelectedBusId(e.target.value); reset(); }}
+            options={busOptions}
+          />
         </div>
       </div>
 
-      <div className="max-w-screen-lg mx-auto px-6 py-6 space-y-5">
+      {/* KPIs principaux */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard label="Progression" value={`${Math.round(progress)}%`} highlight />
+        <StatCard label="Vitesse" value={isPlaying ? `${speed} km/h` : '0 km/h'} sub="GPS live" />
+        <StatCard label="Prochain arrêt" value={progress >= 100 ? 'Terminus' : nextStop?.name} sub={progress < 100 ? `dans ~${eta} min` : 'Arrivé'} />
+        <StatCard label="Passagers" value={`${busInfo.passengers}/${busInfo.capacity}`} sub={`${Math.round((busInfo.passengers / busInfo.capacity) * 100)}% occupé`} />
+      </div>
 
-        {/* KPIs principaux */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <StatCard label="Progression" value={`${Math.round(progress)}%`} highlight />
-          <StatCard label="Vitesse" value={isPlaying ? `${speed} km/h` : '0 km/h'} sub="GPS live" />
-          <StatCard label="Prochain arrêt" value={progress >= 100 ? 'Terminus' : nextStop?.name} sub={progress < 100 ? `dans ~${eta} min` : 'Arrivé'} />
-          <StatCard label="Passagers" value={`${busInfo.passengers}/${busInfo.capacity}`} sub={`${Math.round((busInfo.passengers / busInfo.capacity) * 100)}% occupé`} />
+      {/* Carte / Ligne de trajet */}
+      <Card>
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider">Trajet en cours</h3>
+          <span className="text-sm font-bold text-gray-500 dark:text-gray-400">{busInfo.route}</span>
         </div>
+        <RouteLine progress={progress} stops={ROUTE_STOPS} />
 
-        {/* Carte / Ligne de trajet */}
-        <div className="bg-white rounded-xl border border-slate-200 p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold text-slate-700">Trajet en cours</h3>
-            <span className="text-xs text-slate-400">{busInfo.route}</span>
-          </div>
-          <RouteLine progress={progress} stops={ROUTE_STOPS} />
-
-          {/* Légende arrêts */}
-          <div className="mt-6 grid grid-cols-2 sm:grid-cols-5 gap-2">
-            {ROUTE_STOPS.map(stop => {
-              const passed = progress >= stop.pos;
-              const isCurrent = currentStop?.id === stop.id;
-              return (
-                <div
-                  key={stop.id}
-                  className={`rounded-lg p-2.5 text-center text-xs border transition-all ${
-                    isCurrent ? 'border-blue-400 bg-blue-50' :
-                    passed ? 'border-emerald-200 bg-emerald-50' :
-                    'border-slate-100 bg-slate-50'
-                  }`}
-                >
-                  <div className={`font-semibold mb-0.5 ${isCurrent ? 'text-blue-700' : passed ? 'text-emerald-600' : 'text-slate-500'}`}>
-                    {stop.name}
-                  </div>
-                  <div className={`text-[10px] ${passed ? 'text-emerald-500' : 'text-slate-400'}`}>
-                    {passed ? '✓ Passé' : `ETA +${Math.max(0, stop.eta - Math.floor(progress / 5))} min`}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Contrôles + Infos côte à côte */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-          {/* Contrôles */}
-          <div className="bg-white rounded-xl border border-slate-200 p-5">
-            <h3 className="text-sm font-semibold text-slate-700 mb-4">Contrôles simulation</h3>
-            <div className="flex gap-3 flex-wrap">
-              {progress < 100 ? (
-                <button
-                  onClick={toggle}
-                  className={`flex-1 text-sm font-semibold py-3 rounded-xl transition-all active:scale-[0.98] ${
-                    isPlaying
-                      ? 'bg-rose-500 text-white hover:bg-rose-600'
-                      : 'bg-emerald-500 text-white hover:bg-emerald-600'
-                  }`}
-                >
-                  {isPlaying ? '⏸ Pause' : '▶ Reprendre'}
-                </button>
-              ) : (
-                <button
-                  onClick={reset}
-                  className="flex-1 text-sm font-semibold py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-all"
-                >
-                  🔄 Nouveau trajet
-                </button>
-              )}
-              <button
-                onClick={reset}
-                className="text-sm font-semibold py-3 px-4 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all"
+        {/* Légende arrêts */}
+        <div className="mt-8 grid grid-cols-2 sm:grid-cols-5 gap-3">
+          {ROUTE_STOPS.map(stop => {
+            const passed = progress >= stop.pos;
+            const isCurrent = currentStop?.id === stop.id;
+            return (
+              <div
+                key={stop.id}
+                className={`rounded-xl p-3 text-center transition-all border ${
+                  isCurrent ? 'border-indigo-400 dark:border-indigo-600 bg-indigo-50 dark:bg-indigo-900/30' :
+                  passed ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20' :
+                  'border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50'
+                }`}
               >
-                Réinitialiser
-              </button>
-            </div>
-
-            {/* Barre de progression globale */}
-            <div className="mt-5">
-              <div className="flex justify-between text-xs text-slate-400 mb-1.5">
-                <span>0%</span>
-                <span className="font-semibold text-slate-600">{Math.round(progress)}%</span>
-                <span>100%</span>
-              </div>
-              <div className="bg-slate-100 rounded-full h-3 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-blue-500 to-blue-600 transition-all duration-300"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Infos chauffeur + notification */}
-          <div className="bg-white rounded-xl border border-slate-200 p-5">
-            <h3 className="text-sm font-semibold text-slate-700 mb-4">Informations</h3>
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm shrink-0">
-                  {busInfo.driver.split(' ').map(n => n[0]).join('').slice(0,2)}
+                <div className={`text-xs font-bold mb-1 ${isCurrent ? 'text-indigo-700 dark:text-indigo-400' : passed ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-500 dark:text-gray-400'}`}>
+                  {stop.name}
                 </div>
-                <div>
-                  <div className="text-sm font-semibold text-slate-800">{busInfo.driver}</div>
-                  <div className="text-xs text-slate-400">Chauffeur assigné</div>
+                <div className={`text-[10px] font-bold ${passed ? 'text-emerald-500 dark:text-emerald-500' : 'text-gray-400 dark:text-gray-500'}`}>
+                  {passed ? '✓ Passé' : `ETA +${Math.max(0, stop.eta - Math.floor(progress / 5))} min`}
                 </div>
               </div>
-              <div className="border-t border-slate-100 pt-3 grid grid-cols-2 gap-3">
-                <div>
-                  <div className="text-xs text-slate-400 mb-0.5">Ligne</div>
-                  <div className="text-sm font-medium text-slate-700">{busInfo.route}</div>
-                </div>
-                <div>
-                  <div className="text-xs text-slate-400 mb-0.5">Capacité</div>
-                  <div className="text-sm font-medium text-slate-700">{busInfo.capacity} places</div>
-                </div>
-              </div>
-              {/* Alerte retard fictive */}
-              {progress > 45 && progress < 70 && isPlaying && (
-                <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">
-                  <span className="text-amber-500 text-sm mt-0.5">⚠</span>
-                  <div>
-                    <div className="text-xs font-semibold text-amber-800">Trafic signalé</div>
-                    <div className="text-xs text-amber-700">Retard estimé : +3 min — Av. Kléber</div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+            );
+          })}
         </div>
+      </Card>
 
-        {/* Journal des événements */}
-        <div className="bg-white rounded-xl border border-slate-200 p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold text-slate-700">Journal du trajet</h3>
-            <span className="text-xs text-slate-400">{historyEvents.length} événements</span>
+      {/* Contrôles + Infos côte à côte */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        {/* Contrôles */}
+        <Card className="flex flex-col">
+          <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-6">Contrôles simulation</h3>
+          <div className="flex gap-4 flex-wrap">
+            {progress < 100 ? (
+              <Button
+                variant={isPlaying ? 'danger' : 'success'}
+                onClick={toggle}
+                className="flex-1 justify-center py-3"
+                icon={isPlaying ? PauseIcon : PlayIcon}
+              >
+                {isPlaying ? 'Pause' : 'Reprendre'}
+              </Button>
+            ) : (
+              <Button
+                onClick={reset}
+                className="flex-1 justify-center py-3"
+                icon={ArrowPathIcon}
+              >
+                Nouveau trajet
+              </Button>
+            )}
+            <Button
+              variant="secondary"
+              onClick={reset}
+              className="py-3 px-6"
+            >
+              Réinitialiser
+            </Button>
           </div>
-          <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-            {historyEvents.map((ev, i) => (
-              <div key={i} className="flex items-start gap-3">
-                <span className="text-xs text-slate-400 tabular-nums mt-0.5 shrink-0 w-10">{ev.time}</span>
-                <span className={`text-xs font-medium px-2 py-0.5 rounded shrink-0 ${eventColors[ev.type] || eventColors.info}`}>
-                  {ev.type === 'success' ? '✓' : ev.type === 'warning' ? '⚠' : 'ℹ'}
-                </span>
-                <span className="text-xs text-slate-600">{ev.event}</span>
+
+          {/* Barre de progression globale */}
+          <div className="mt-8 flex-1 flex flex-col justify-end">
+            <div className="flex justify-between text-xs font-bold text-gray-400 dark:text-gray-500 mb-2">
+              <span>0%</span>
+              <span className="text-gray-700 dark:text-gray-300">{Math.round(progress)}%</span>
+              <span>100%</span>
+            </div>
+            <div className="bg-gray-100 dark:bg-gray-800 rounded-full h-3 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-indigo-600 dark:from-indigo-400 dark:to-indigo-500 transition-all duration-300"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+          </div>
+        </Card>
+
+        {/* Infos chauffeur + notification */}
+        <Card className="flex flex-col">
+          <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-6">Informations</h3>
+          <div className="space-y-5 flex-1">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 flex items-center justify-center font-black text-sm shrink-0">
+                {busInfo.driver.split(' ').map(n => n[0]).join('').slice(0,2)}
               </div>
-            ))}
+              <div>
+                <div className="text-base font-bold text-gray-900 dark:text-white">{busInfo.driver}</div>
+                <div className="text-sm font-medium text-gray-500 dark:text-gray-400">Chauffeur assigné</div>
+              </div>
+            </div>
+            <div className="border-t border-gray-100 dark:border-gray-800 pt-5 grid grid-cols-2 gap-4">
+              <div>
+                <div className="text-xs font-bold text-gray-400 dark:text-gray-500 mb-1">Ligne</div>
+                <div className="text-sm font-bold text-gray-700 dark:text-gray-300">{busInfo.route}</div>
+              </div>
+              <div>
+                <div className="text-xs font-bold text-gray-400 dark:text-gray-500 mb-1">Capacité</div>
+                <div className="text-sm font-bold text-gray-700 dark:text-gray-300">{busInfo.capacity} places</div>
+              </div>
+            </div>
+            {/* Alerte retard fictive */}
+            {progress > 45 && progress < 70 && isPlaying && (
+              <div className="mt-auto flex items-start gap-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
+                <ExclamationTriangleIcon className="w-5 h-5 text-amber-500 shrink-0" />
+                <div>
+                  <div className="text-sm font-bold text-amber-800 dark:text-amber-300">Trafic signalé</div>
+                  <div className="text-xs font-medium text-amber-700 dark:text-amber-400 mt-0.5">Retard estimé : +3 min — Av. Kléber</div>
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-
+        </Card>
       </div>
+
+      {/* Journal des événements */}
+      <Card>
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider">Journal du trajet</h3>
+          <Badge variant="default">{historyEvents.length} événements</Badge>
+        </div>
+        <div className="space-y-3 max-h-64 overflow-y-auto pr-2 custom-scrollbar">
+          {historyEvents.map((ev, i) => {
+            const style = eventStyles[ev.type] || eventStyles.info;
+            const Icon = style.icon;
+            return (
+              <div key={i} className="flex items-start gap-4 p-2 hover:bg-gray-50 dark:hover:bg-gray-800/50 rounded-lg transition-colors">
+                <span className="text-xs font-bold text-gray-400 dark:text-gray-500 tabular-nums mt-0.5 shrink-0 w-10">{ev.time}</span>
+                <div className={`p-1 rounded-md shrink-0 ${style.bg} ${style.text}`}>
+                  <Icon className="w-4 h-4" />
+                </div>
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300 mt-0.5">{ev.event}</span>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+
     </div>
   );
-};
-
-export default BusTracking;
+}
